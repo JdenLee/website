@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wireframe environments</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #161616; }
+    body.light { background: #f4f2ec; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    img.ref { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    img.ref.on { opacity: 1; }
+    .bar { position: fixed; left: 16px; bottom: 14px; display: flex; gap: 14px; font: 12px "IBM Plex Mono", monospace; color: #9a9a95; z-index: 2; }
+    body.light .bar { color: #5f625b; }
+    .bar button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .bar button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <img class="ref" id="ref" alt="">
+  <div class="bar">
+    <button data-env="home">home</button>
+    <button data-env="experiences">experiences</button>
+    <button data-env="projects">projects</button>
+    <button data-env="contact">contact</button>
+    <span>·</span>
+    <button id="theme">light</button>
+    <button id="refbtn">hold to compare with reference</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js"></script>
+  <script src="wire.js"></script>
+  <script>
+    (function () {
+      var REFS = { home: 'home-swiss-alps', experiences: 'experiences-bruges', projects: 'projects-crater-lake', contact: 'contact-matterhorn' };
+      var canvas = document.getElementById('c');
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      var theme = 'dark', current = new URLSearchParams(location.search).get('env') || 'home';
+      if (new URLSearchParams(location.search).get('theme') === 'light') { theme = 'light'; document.body.classList.add('light'); }
+      var scene, camera, env, lineMat, reflMat, occMat, lineGeo, reflGeo;
+
+      function rgb(hex) { return new THREE.Color(hex); }
+      function colors(list) {
+        var pal = Wire.PALETTE[theme], bg = rgb(pal.bg), out = new Float32Array(list.length * 6);
+        list.forEach(function (l, i) {
+          var c = rgb(pal[l[6]]).lerp(bg, 1 - l[7]);
+          out.set([c.r, c.g, c.b, c.r, c.g, c.b], i * 6);
+        });
+        return out;
+      }
+      function segs(list) {
+        var out = new Float32Array(list.length * 6);
+        list.forEach(function (l, i) { out.set(l.slice(0, 6), i * 6); });
+        return out;
+      }
+
+      function load(id) {
+        current = id;
+        env = Wire.build(id, innerWidth / innerHeight);
+        var pal = Wire.PALETTE[theme];
+        scene = new THREE.Scene();
+        scene.background = rgb(pal.bg);
+        scene.fog = new THREE.Fog(rgb(pal.bg), env.fog[0], env.fog[1]);
+        camera = new THREE.PerspectiveCamera(env.cam.fov, innerWidth / innerHeight, 0.5, 2000);
+        camera.position.set.apply(camera.position, env.cam.pos);
+        camera.lookAt.apply(camera, env.cam.target);
+
+        var occGeo = new THREE.BufferGeometry();
+        occGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(env.occ), 3));
+        occMat = new THREE.MeshBasicMaterial({ color: rgb(pal.bg), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, fog: false });
+        scene.add(new THREE.Mesh(occGeo, occMat));
+
+        lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(segs(env.lines), 3));
+        lineGeo.setAttribute('color', new THREE.BufferAttribute(colors(env.lines), 3));
+        lineMat = new THREE.LineBasicMaterial({ vertexColors: true, fog: true });
+        scene.add(new THREE.LineSegments(lineGeo, lineMat));
+
+        reflGeo = new THREE.BufferGeometry();
+        reflGeo.setAttribute('position', new THREE.BufferAttribute(segs(env.refl), 3));
+        reflGeo.setAttribute('color', new THREE.BufferAttribute(colors(env.refl), 3));
+        reflMat = new THREE.LineBasicMaterial({ vertexColors: true, fog: true });
+        scene.add(new THREE.LineSegments(reflGeo, reflMat));
+
+        document.getElementById('ref').src = '../docs/references/' + REFS[id] + '.png';
+        document.querySelectorAll('[data-env]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.env === id)); });
+        resize();
+      }
+
+      function resize() {
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+        renderer.setSize(innerWidth, innerHeight, false);
+        if (camera) { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+        draw();
+      }
+      function draw() { if (scene) renderer.render(scene, camera); }
+
+      document.querySelectorAll('[data-env]').forEach(function (b) { b.onclick = function () { load(b.dataset.env); }; });
+      document.getElementById('theme').onclick = function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.body.classList.toggle('light', theme === 'light');
+        this.textContent = theme === 'dark' ? 'light' : 'dark';
+        load(current);
+      };
+      var refEl = document.getElementById('ref'), rb = document.getElementById('refbtn');
+      ['mousedown', 'touchstart'].forEach(function (e) { rb.addEventListener(e, function () { refEl.classList.add('on'); }); });
+      ['mouseup', 'mouseleave', 'touchend'].forEach(function (e) { rb.addEventListener(e, function () { refEl.classList.remove('on'); }); });
+      addEventListener('resize', function () { load(current); });
+      load(current);
+    })();
+  </script>
+</body>
+</html>

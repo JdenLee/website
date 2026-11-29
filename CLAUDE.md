@@ -53,14 +53,26 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - Placeholder content stays clearly marked (`[Brackets]`, "Sample entries" note). Never invent real personal details, affiliations or achievements.
 - Don't add pages, sections or features beyond `SPEC.md`. Future ideas belong in `docs/design.md` → *Future directions*.
 
-## Artwork workflow (current — scenes are being rebuilt)
+## Artwork direction (current): continuous wireframe environments
 
-The procedurally composed scenes in `art.js` were judged not good enough ("mathematical primitives arranged into approximate landscapes"). Scenes are now rebuilt **one at a time, artwork first**, in `studio/`, and only integrated into the site after the owner approves each one:
+**This supersedes all earlier background directions** (graph doodles, scatterplots, histograms, ASCII, the traced Bruges study). The background is becoming four **low-poly, Blender-style wireframe environments**: Home = Swiss Alpine valley, Experiences = Bruges canal, Projects = Crater Lake, Contact = Matterhorn and Zermatt. The benchmarks are `docs/references/home-swiss-alps.png`, `experiences-bruges.png`, `projects-crater-lake.png` and `contact-matterhorn.png`.
 
-1. Choose a real reference photo (freely licensed). Store it in `docs/references/` and credit it in `docs/design.md` and on the study page.
-2. **Trace** the major geometry by hand into a scene file in that photo's pixel space: outlines, gables, chimneys, windows, towers, boats. Don't approximate architecture or silhouettes with noise or generic functions.
-3. Procedural code adds only **secondary** computational texture inside the traced shapes (brick dashes, tile dots, timber studs, stone courses), plus water signals, reflections resampled from the traced outlines, and ambient animation.
-4. Preview it standalone (`studio/<scene>.html`: no site UI, a toggle to overlay the reference photo, a theme toggle).
-5. Integrate it into `art.js` (shared pools and transitions) only after approval.
+Rules:
+- Wires only. No visible filled surfaces, painted snow, textures, dots, particles, glow, symbols or ASCII. Colour lives in the wires.
+- Sparse, art-directed meshes. Use faded natural wire colours, with fog toward the background for depth. Content stays centred.
 
-Status: **Bruges** (`studio/bruges.js`, `studio/bruges.html`) is the proof of concept and is awaiting approval. Home, Crater Lake and the Matterhorn still use the old `art.js` scenes; don't rebuild them until Bruges is approved. Don't hand-tune the old `art.js` scenes further.
+Implementation (phase 2, standalone, awaiting approval):
+- `studio/wire.js` builds real 3D geometry with Three.js r158 and Delaunator from CDN.
+  - Terrain: hand-placed peaks, caldera and meadow height fields, sampled sparsely with extra points on authored summits and ridges, then Delaunay-triangulated.
+  - Architecture: authored solids with explicit edges.
+  - Hidden lines: surfaces render in the background colour as occluders.
+  - Edge brightness: crease angle.
+- `studio/wire.html` is the viewer. It switches scenes and theme, and "hold to compare" overlays the reference.
+
+Phases still to do, after approval:
+1. Ambient vertex animation.
+2. Wireframe morph transitions (any page to any other, interruptible).
+3. Integration replacing `art.js`.
+4. Visual refinement.
+
+Until then the live site still runs the old `art.js`. `studio/bruges.*` is an earlier, superseded study.

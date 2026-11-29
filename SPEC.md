@@ -88,6 +88,8 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
+> **Direction change (in progress):** the background is being replaced by four low-poly wireframe environments (see `CLAUDE.md` → *Artwork direction* and `docs/references/*.png`). They are wires only, sparse and art-directed, with faded natural wire colours, persistent 3D geometry, subtle looping vertex animation, and geometric morph transitions between any two pages that can be interrupted and redirected. Content stays centred. Requirements in §9 below about graphs, scatterplots, histograms, ASCII and doodles are **superseded**; §9 will be rewritten when the wireframe system is integrated.
+
 ## 9. Background — continuous computational landscapes
 
 Visual reference: `docs/reference.png`. It is the primary benchmark for composition, line weight, density, colour and the transition storyboard.
