@@ -22,7 +22,7 @@ Placeholder and mock content is used wherever real personal information has not 
 
 - Minimal and understated; clean, intentional whitespace. Generous negative space; not every empty area needs filling.
 - Consistent global layout across all pages; navigation clearly separated from content.
-- Primary content left of centre on wide screens (scenery on the right), centred on narrower screens.
+- Primary content horizontally centred in the viewport; the scenery frames it from both sides.
 - Dark and light themes, both intentionally designed.
 - Fixed overall layout; only content areas scroll.
 - Minimalism through positioning, spacing and typography — not cards, borders or decorative containers.
@@ -36,7 +36,7 @@ Four persistent areas:
 
 1. Name / identity element (top-left).
 2. Collapsible vertical navigation (left, vertically centred).
-3. Main content area (left of centre on wide screens).
+3. Main content area (horizontally centred).
 4. Theme switch.
 
 Plus a decorative background artwork layer behind everything (§9).
@@ -64,7 +64,7 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 6. Main content area
 
-- Positioned left of centre on wide screens (above 1100px), leaving the right side for the scenery, as in the reference. On narrower screens it is centred in the usable area. Text is left-aligned. It never overlaps the navigation.
+- The content container is horizontally centred relative to the viewport on wide screens (the nav column is mirrored on the right), and centred in the usable area on narrower screens. Text inside it stays left-aligned. It never overlaps the navigation. The artwork adapts to the centred content, not the other way round.
 - The content has a readable, intentional width. It never extends into the navigation's area and stays clear of the viewport edges.
 - The content holds a consistent horizontal position across pages and menu states.
 - Home and Contact are vertically balanced in the viewport; Experiences and Projects start near the top and give their lists room.
@@ -90,7 +90,9 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 9. Background — continuous computational landscapes
 
-Visual reference: `docs/reference.png`. Each scene's subject sits large on the right-hand side, with a smaller element on the left. A small place caption sits bottom-left (e.g. "Home —— Alpine Valley").
+Visual reference: `docs/reference.png`. It is the primary benchmark for composition, line weight, density, colour and the transition storyboard.
+
+**Approach: artwork first, computation second.** Major forms (silhouettes, rooflines, bridge, island, the Matterhorn) are deliberately designed (hand-placed geometry) and then expressed as computational primitives. Procedural generation adds only secondary texture. Each scene frames the centred content from both sides. The detail level is moderate: recognisable, graph-focused, slightly irregular, with selective detail and empty space; never photorealistic, dense wireframe or AI-polished. A small place caption sits bottom-left (e.g. "Home —— Alpine Valley").
 
 The whole site sits inside one continuous computational environment. Each page is a different place and personal memory, and navigating transforms one place into the next. The foreground stays simple and professional; the background is where the artistic experimentation happens.
 

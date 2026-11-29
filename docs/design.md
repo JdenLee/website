@@ -36,16 +36,23 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 
 ## Background artwork — continuous computational landscapes
 
-**Reference:** `docs/reference.png` (concept image: the four pages plus the Home → Experiences transition storyboard). It sets the composition, level of detail and the engraved/stippled style. Each scene's subject sits large on the **right**, with a smaller element on the left; the content column sits left of centre, and a place caption sits bottom-left ("Home —— Alpine Valley").
+**Reference:** `docs/reference.png`, showing the four centred pages framed by scenery plus the Home → Experiences storyboard. Match its composition, moderate detail, line weight and faded colour.
 
-| Page | Place | Built from |
+**Artwork first, computation second.** Earlier versions let noise and repeated primitives decide the scenery, which looked formulaic, with buildings like histogram bars and mountains like waves. Now the major forms are authored by hand in fractions of the viewport, and only secondary texture is procedural:
+- **Silhouettes:** ridge control points passed to `b.ridge(...)`, with small noise for rock only.
+- **Bruges houses:** `BRUGES_LEFT` / `BRUGES_RIGHT`, one entry per house: x, width, top, roof (`step` / `bell` / `gable`), colour.
+- **Zermatt:** `ZERMATT` chalets, plus the church.
+- **Matterhorn:** the silhouette `cps`, plus `facets(...)` for hand-drawn ridgelines and the Hörnli edge.
+- **Secondary texture (procedural):** dotted columns under ridges (`dropColumns`), meadow bars (`meadow`), hatching, stipple, reflection columns, lake signals, stars and clouds.
+
+| Page | Place | Composition |
 | --- | --- | --- |
-| Home | Swiss Alpine valley (the owner's photograph) | Two rocky line-graph walls meeting in a V; combs of elevation bars hanging from the ridges; dotted offset contours; rock stipple; snow points; faint dotted distant range; a dotted-hill foreground on the left; a meadow knoll on the right with grass ticks and a tiny figure; dotted Gaussian-mixture clouds; stars |
-| Experiences | Bruges canal | A tall row of narrow houses rising to the right (stepped and plain gables with step markers and finials, dotted floor lines, a matrix of window bars, some lit); a stone bridge with railing posts, arch and mirrored arch; a rowing boat; reflections as vertical dotted columns; faint water signals; a left house and tower with a stippled tree; dotted distant rooftops |
-| Projects | Crater Lake | A large elliptical lake made of horizontal scanline segments plus stipple and a dotted shore; Wizard Island as a stippled cone with vertical hatching, crater and reflection columns; far caldera walls hatched down to the water; a hatched peak on the left; a forest band of tree ticks along the bottom |
-| Contact | Matterhorn above Zermatt | Hand-placed silhouette (hooked summit, steep faces, long Zmutt ridge) with fine hatching (ivory east face, lavender north face), a face edge, snow and lavender stipple; a banner cloud; hatched mid ranges with lavender stipple; dotted foreground hills with a comb; Zermatt as a row of chalets with warm lights and a church spire |
+| Home | Swiss Alpine valley | High blue ridges on both sides with snow facets and dotted columns, overlapping dotted lower ranges, lavender distant ranges through the valley, yellow-green meadow hills with rising bars, a tiny figure on the right knoll, dotted clouds and stars |
+| Experiences | Bruges | Individually authored gabled houses on both sides (stepped, bell, plain; varied heights; lit window matrices; doors), a long four-arch bridge across the centre with a dotted parapet, gold and lavender reflection columns, varied water signals, a rowing boat, distant gables and a hill behind |
+| Projects | Crater Lake | A left caldera slope and right cliffs hatched down to the water; a wide lake of varied horizontal signals with a dotted shore; Wizard Island as a cone of green tree-bars with a dotted profile and reflection; forested green hills in front; a faint far rim |
+| Contact | Matterhorn and Zermatt | An asymmetric pyramid right of centre (hooked summit, gentler east ridge, steep north face) with a bright snow-hatched east face, blue/lavender north-face strokes and the Hörnli edge; snowy left ranges; a dotted mid ridge; a green meadow rising right to Zermatt's chalets and church |
 
-Silhouettes are hand-placed control points inside each scene function in `art.js`, so they can be refined against the photograph and the reference.
+**Palette** (`PALETTE`): dusty blue mountains, ivory snow and edges, yellow-green and sage vegetation, gold and lavender architecture, blue and teal water, lavender haze. Visibility gets a per-theme gain in `alphaOf()` (dark ×1.35, light ×1.2), so the art is visible rather than faint. Readability comes from the soft masks behind the content column and the nav, not from dimming everything.
 
 ### One system, four states
 
@@ -103,7 +110,7 @@ Signals are slow incommensurate sines, and each visit starts at a random time, s
 
 | To change | Edit (`art.js` unless noted) |
 | --- | --- |
-| A place's shape or detail | its scene function (`home`, `bruges`, `crater`, `matterhorn`) |
+| A place's shape or detail | its scene function and the authored data (`BRUGES_*`, `ZERMATT`, ridge control points, `facets`) |
 | Add a place | write a scene function, add it to `SCENES`, `SEEDS` and `ORDER`, and add the page |
 | Transition feel | `DUR` (per-element journey), `SPREAD` (sweep), `waveY()` (the ribbon), `segGeom()` (the histogram) |
 | Ambient motion | `ambient()` |
@@ -119,7 +126,7 @@ Signals are slow incommensurate sines, and each visit starts at a random time, s
 - **Experience detail replaces the list in place** (`#experiences/<id>`) rather than opening a modal: it feels like turning a page in the same archive, is linkable, and keeps the back button meaningful.
 - **Projects kept as a full list** (not click-through) in this version. They share the index/hairline styling with Experiences; a structural redesign is a future option.
 - **Procedural canvas, not an image or SVG.** Continuous data-driven animation is simplest to draw per frame; the landscape is resolution-independent and theme-aware via CSS tokens, and stays independent of content.
-- **Hand-placed control points + noise, not random terrain or image tracing.** Keeps each place recognisable while noise supplies rock and irregularity.
+- **Artwork first.** Major forms are hand-authored data; procedural code only adds secondary texture. This keeps places recognisable and avoids the mechanical look of fully generated scenery.
 - **Shared primitive pools, not per-scene animations.** Equal-size, spatially sorted pools make every pair of scenes morphable and interruptible with one code path; padding with invisible clones lets structures emerge from or merge into existing ones.
 - **No theme persistence.** Still an open decision in `SPEC.md`.
 

@@ -21,7 +21,7 @@
   --muted: #8e8e8a;
   --rule: #2c2c2c;
   --focus: #e8e8e6;
-  --art-opacity: 0.92;
+  --art-opacity: 1;
   --land-mask: 0.62;        /* how much the landscape thins behind the text column */
   color-scheme: dark;
 }
@@ -34,7 +34,7 @@
   --muted: #676c63;
   --rule: #dcd8cd;
   --focus: #1d201c;
-  --art-opacity: 0.95;
+  --art-opacity: 1;
   --land-mask: 0.6;
   color-scheme: light;
 }
@@ -191,7 +191,7 @@ button {
   top: var(--header-height);
   bottom: 0;
   left: var(--nav-width);
-  right: 36vw; /* content sits left of centre; the right side belongs to the scenery */
+  right: var(--nav-width); /* symmetric, so content centres in the viewport */
   overflow-y: auto;
   outline: none;
   scrollbar-width: thin;
