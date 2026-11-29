@@ -2,7 +2,7 @@
 
 This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the animated background doodles.
+**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the animated computational Alpine landscape background.
 
 ## 1. Overview
 
@@ -88,36 +88,39 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
-## 9. Background artwork — computational doodles
+## 9. Background artwork — computational Alpine landscape
 
-A subtle, animated artistic background throughout the site. The artwork is **computational doodles rather than polished illustrations**: plants that seem to have emerged by accident from experiments with data visualisations, mathematical functions and machine-learning concepts in a notebook.
+The background is a computational interpretation of a Swiss Alpine landscape, based on a personal photograph of the owner standing above an Alpine valley. It should feel like that memory reconstructed through mathematics, data, algorithms and creative coding.
 
 ### 9.1 Look
 
-- **Built from computation.** The computational structure itself forms the plant (for example, a line graph as a trailing vine, or a bar chart as a cactus). Symbols are not decorated onto ordinary plant drawings.
-- **Recognisable.** Plants are recognisable houseplants or garden plants, built from recognisable data or ML visuals. They are not random shapes.
-- **Doodled.** Organic and imperfect: irregular, asymmetric, hand-drawn wobble, stray data points, uneven spacing, occasionally incomplete. Slightly messy but not cluttered, simple but not generic. No excessive symmetry, annotations or decorative detail.
-- **No text.** No text, numbers or glyphs in the artwork.
-- **Few and clever.** A few simple, clever doodles rather than many elaborate ones. Doodles are not made detailed just to show technical complexity.
-- **Overall feel.** Handcrafted, intellectually curious and quietly alive, somewhere between an experimental notebook, a mathematician's informal sketches, generative botanical art and a minimalist portfolio. It is not a polished, AI-generated-looking template.
+- **Built from computation.** The landscape is constructed from data-visualisation and mathematical marks (line graphs and data points, elevation bars, contour lines, scatter points, density curves, sparse ASCII). It is not a conventional illustration with symbols on top, and not an ASCII filter of the photo.
+- **Recognisable scene.** It captures the reference photo's composition and atmosphere: overlapping ranges, a dramatic valley, rocky slopes, distant snow, open sky and clouds, a foreground meadow, and a small figure overlooking the scene. It does not need to be photographically exact, and is not purely random terrain.
+- **Consistent design.** It uses one restrained mark vocabulary across all layers. It must not look like a polished, AI-generated illustration or a futuristic tech wallpaper.
+- **Character.** Handcrafted, slightly imperfect and personal: irregular spacing, asymmetry, incomplete lines, stray points. It rewards a close look but stays restrained from a distance, and is never overwhelming.
+- **Palette.** A faded, natural Alpine palette (muted greens, dusty blues, soft lavender, warm ivory) that is never saturated.
 
-### 9.2 Animation
+### 9.2 Integration
 
-- Slow, subtle, continuous animation that comes from the underlying computational structure changing. Examples: new data points arriving, values fluctuating, distributions shifting, outliers separating, branches pruned and regrown, signals travelling through a structure.
-- No rotating, translating, scaling or swaying of whole illustrations.
-- The motion is understated, organic, continuous without obvious resets, and slightly unpredictable but coherent. It is barely noticeable during normal browsing but interesting when watched. Not everything needs to move.
-- No rapid movement, flashing, excessive particles or dramatic growth sequences.
-- When the visitor prefers reduced motion, the artwork is a still image.
-- Minimal performance overhead: frame rate capped and animation paused when the page is hidden.
+- The landscape is part of the page environment, not a rectangle behind it. Layers extend past the edges and fade into the background, with no visible boundaries or containers.
+- It uses negative space; foreground content stays clearly readable, and the art recedes behind the reading column.
+- It is the same landscape on every page, works at all viewport sizes, and never interferes with navigation, scrolling or interaction. It is hidden from assistive technology and ignores the pointer.
+- It is kept independent of content and functionality so it can keep evolving.
 
-### 9.3 Integration
+### 9.3 Animation
 
-- The artwork stays in the background and occupies negative space. The composition is spontaneous: doodles emerge from different edges and areas of the page at different sizes, never as a uniform set of equal pieces. Generous negative space is preserved.
-- It never competes with content, never interferes with navigation, scrolling or interaction, and never reduces readability. It is hidden from assistive technology and ignores the pointer.
-- It works naturally in both themes and at all viewport sizes; on small screens it recedes further.
-- The doodles may vary between pages within one cohesive direction. The artwork is kept separate from content and navigation so it can evolve independently.
+- Subtle, continuous motion that animates the data, not the illustration. Examples: ridge values fluctuating, bars changing height, contours drifting, cloud distributions changing shape, marks occasionally appearing or disappearing.
+- The mountains keep their recognisable structure and never morph into a different landscape.
+- The motion is slow, restrained, organic and slightly unpredictable, with no obvious resets, rapid movement, flashing, excess particles or dramatic effects. Not everything moves. It is barely noticeable while reading but interesting when observed.
+- When the visitor prefers reduced motion, the artwork is a still image. Performance overhead is minimal: frame rate capped and animation paused when the page is hidden.
 
-The current set of doodles is documented in `docs/design.md`.
+### 9.4 Themes
+
+- **Dark:** atmospheric and quiet, like computational art on a dark notebook or terminal.
+- **Light:** like delicate mathematical sketches on paper.
+- **Shared identity:** both have the same artistic identity, and neither is a colour inversion of the other.
+
+The current construction and tuning guide are documented in `docs/design.md`.
 
 ## 10. Home page
 
@@ -234,7 +237,7 @@ The current small-screen layout moves the navigation into a row beneath the name
 ## 19. Out of scope (current version)
 
 - Additional primary pages or sections.
-- Background effects beyond the computational doodles in §9.
+- Background effects beyond the landscape in §9.
 - Particle effects, 3D, custom cursors, or complex or flashy page transitions.
 - Card-heavy layouts, elaborate timelines, gradients or glow effects.
 - Interactive artwork, per-entry visual identities, project demos, and project detail views.
@@ -259,7 +262,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. The background doodles appear on every page in both themes. They animate subtly from their underlying data (a still frame under reduced motion), stay in negative space, and don't obstruct content or interaction.
+8. The computational Alpine landscape appears on every page in both themes, blends into the page without visible edges, animates subtly from its underlying data (a still frame under reduced motion), and doesn't obstruct content or interaction.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.

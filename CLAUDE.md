@@ -19,7 +19,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
 | `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
 | `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
-| `art.js` | Animated background doodles on a canvas (`window.Art.show(page)`). Purely decorative. |
+| `art.js` | Animated computational Alpine landscape on a canvas (`window.Art.show(page)`). Purely decorative. |
 | `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
@@ -33,7 +33,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
 - **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
 - **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
-- **Artwork** (`art.js`): animated "computational doodles" on one `<canvas>` in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). Each doodle is a recognisable plant *made of* a recognisable data/ML structure (line-graph pothos, bar-chart cactus, scatter dandelion, loss-curve willow, violin-plot lavender, recursive fern, heatmap monstera, decision-tree bonsai). Rules: hand-drawn and imperfect, not polished; **no text or numbers**; motion only from the underlying data/function changing (never sway/rotate/scale whole plants); slow, non-looping; ≤30fps; a still frame under `prefers-reduced-motion`; stays in negative space and never obstructs content. Scenes per page live in `SCENES`; colours come from `--art`, `--art-accent`, `--art-opacity`.
+- **Artwork** (`art.js`): an animated **computational Alpine landscape** on one full-viewport `<canvas>` in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It is a memory of a Swiss Alpine valley (from the owner's photo, not in the repo) built only from data-viz marks: line-graph ridges with data points, elevation-bar rock, contour lines, scatter forest, Gaussian-mixture clouds, rug-plot meadow, sparse ASCII snow (dark theme only), and a tiny figure. Rules: one consistent mark vocabulary; hand-made and imperfect, never polished or "AI-generated"-looking; faded Alpine palette; the silhouette is fixed (hand-placed `LAND` control points) and only the data animates (slow, non-looping); ~24fps; a still frame under `prefers-reduced-motion`; no visible edges; thinned behind the text column. Colours and weights come from `--land-*`, `--land-weight`, `--land-mask`, `--art-opacity`. Tuning guide: `docs/design.md`.
 
 ## Conventions
 

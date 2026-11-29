@@ -34,50 +34,58 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 - Page changes: 0.35s fade with a 4px rise. Artwork scenes cross-fade over 0.7s. Theme changes ease colours over 0.4s.
 - All motion is removed under `prefers-reduced-motion`.
 
-## Background artwork — computational doodles
+## Background artwork — computational Alpine landscape
 
-The artwork should look like **computational doodles, not polished illustrations**: as if someone plotting data and functions in a notebook noticed the results looked like plants. Slightly messy but not cluttered, simple but not generic, mathematically motivated but not over-engineered. A few clever doodles beat many elaborate ones.
+**Concept.** A personal memory, standing on a meadow above a Swiss Alpine valley, reconstructed through the visual language of a data notebook. The computational marks *are* the landscape; there is no conventional illustration underneath. It should feel handcrafted, curious and slightly imperfect, never like a polished generated wallpaper.
 
-Drawn by `art.js` on a single `<canvas>` behind the page (`.art`, `aria-hidden`, `pointer-events: none`).
+**Reference.** The composition comes from the owner's photograph in the Alps: overlapping ranges, a dramatic valley, rocky slopes, distant snow, open sky with clouds, a foreground meadow and a small figure looking out. The photo itself is *not* in the repo and is not traced or filtered. The silhouettes are hand-placed control points (`LAND` in `art.js`) describing the scene from memory and description. If the photo is added later, adjust those control points to match its ridgelines.
 
-### Rules
+### Composition
 
-- **The computational structure is the plant.** It is not an ordinary plant with maths symbols added.
-- **Houseplants and garden plants,** each recognisable, built from a recognisable data or ML visual.
-- **Imperfection on purpose.** Hand-drawn wobble, a faint second "pencil" pass on main strokes, asymmetry, stray points, uneven spacing. No annotations, text, numbers or glyphs.
-- **Composition.** Doodles grow from different edges and corners (hanging from the top, rising from the bottom, reaching in from the side) in different sizes. They are never a uniform row of equal pieces, and generous negative space is kept.
-- **Readable foreground.** The artwork stays faint and in negative space; it never sits under the nav, name or theme switch.
-
-### Animation philosophy
-
-- **Motion comes from the computation changing,** not from moving the picture. Data arrives, values drift, distributions shift, trees get pruned. Whole plants are never rotated, swayed or scaled.
-- **Slow, understated, continuous.** Signals are sums of slow sines with incommensurate frequencies, so there is no visible loop or reset. Occasional discrete events (an outlier detaching, an inference path) are randomly spaced.
-- **Barely noticeable while browsing,** interesting when watched. Nothing flashes or moves fast, and not everything moves.
-- **Cheap.** The canvas renders at about 30fps, pauses with the tab, and starts at a random point in time on each visit. With `prefers-reduced-motion`, it shows one still frame.
-
-### Doodles
-
-| Doodle | Structure | What changes |
-| --- | --- | --- |
-| Pothos | A line graph hanging from a small axis; hollow markers at data points; small curved leaves on some points | New data points enter at the top and the vine slides down; leaves emerge at the top and fade at the tip |
-| Cactus | A bar chart: adjacent bars form the trunk; floating (waterfall) bars joined by sideways bars form the arms | Each bar's value drifts, so the cactus grows and contracts |
-| Dandelion | A 2D scatter (two marker classes) with its dashed 2σ covariance ellipse and an accent mean point | Points jitter; an outlier occasionally detaches and drifts away, and its slot slowly refills; the ellipse refits live |
-| Willow | Branches are loss curves turned sideways: epochs run down, loss runs out, so the curves droop | τ and mini-batch noise drift, as if each branch keeps retraining |
-| Lavender | Florets are small violin plots along each stem | Each distribution's spread and centre shift |
-| Fern | The same branching rule at three scales (fractal recursion), with a fiddlehead spiral | The curl drifts and the deepest iteration fades in and out |
-| Monstera | A heatmap clipped to a leaf; missing cells form the slits and holes | Heat values flow slowly across the leaf |
-| Bonsai | A decision tree in a shallow pot; split nodes as small circles, leaf nodes as small box clusters | Young splits are slowly pruned and regrown; a sample occasionally travels root → leaf and lights its leaf |
-
-### Scenes
-
-| Page | Doodles |
+| Layer | Computational construction |
 | --- | --- |
-| Home | Two pothos vines hanging top-right, a dandelion bottom-right, a cactus bottom-left |
-| Experiences | A willow reaching in from the right edge, lavender bottom-left |
-| Projects | A monstera leaf reaching in from the right edge, a fern bottom-left |
-| Contact | A bonsai bottom-right, a pothos hanging top-right |
+| Sky | Clouds are mixture-of-Gaussians density curves over a short dashed baseline, filled with samples drawn under the curve |
+| Far range | A faded line graph with sparse hollow data markers; snow is a sprinkle of marks under the ridge (ASCII `. : ' * ^` in dark, fine points in light) |
+| Valley walls | Two steep line-graph ridges meeting in a V behind the content column; rocky slopes are elevation bars hanging from the ridge; dashed contour lines below |
+| Near hills | Nested dashed contours plus a scatter of points (forest) |
+| Meadow | A plotted curve with a rug of short vertical bars (grass) and a few ivory points |
+| Figure | A tiny person on the right-hand knoll, facing the valley, made of a few strokes and a dot |
 
-Below 720px wide, doodles marked `wide` (bottom-left and top-right ones) are skipped. Scenes cross-fade when the page changes. To change a scene, edit `SCENES` in `art.js`; each doodle is a small, self-contained function.
+The valley sits behind the reading column (low terrain = calm behind text); the high walls rise into the left and right margins. Each layer erases what is behind it (depth), all ridges run past the viewport edges, and a soft horizontal mask thins everything behind the content column. The result has no edges or rectangle.
+
+### Visual rules
+
+- **One mark vocabulary:** line graphs with data points, bars, contours, scatter points, density curves, and sparse ASCII used only for snow. Nothing outside it, which keeps the design consistent.
+- **Deliberate irregularity:** uneven vertex spacing, rocky noise, stray points, incomplete dashes. There are no labels or annotations.
+- **Faded Alpine palette** (`--land-*` tokens): dusty lavender sky, dusty-blue far range, slate walls, muted greens, warm ivory snow (cool blue-grey on paper).
+- **Themes:**
+  - *Dark* feels like a notebook or terminal: ASCII snow, full-weight lines.
+  - *Light* feels like pencil on paper: point snow, thinner lines with a faint second pencil pass, darker figure.
+
+### Animation — animate the data
+
+- **What moves:** ridge vertices fluctuate by about a pixel, elevation bars and grass change height, contour levels drift, cloud mixtures shift their means, widths and weights, and snow marks slowly appear and disappear.
+- **What stays fixed:** the silhouette never changes and nothing translates, rotates or scales.
+- **Pacing:** signals are slow sines with incommensurate frequencies, and each visit starts at a random moment, so there are no visible loops or resets.
+
+### Rendering & performance
+
+One full-viewport `<canvas>` in `.art` (`aria-hidden`, `pointer-events: none`), drawn with the 2D API. No libraries.
+
+- **Rebuilds:** geometry is rebuilt on resize.
+- **Frame rate:** frames render at about 24fps, and `requestAnimationFrame` stops when the tab is hidden.
+- **Reduced motion:** `prefers-reduced-motion` renders a single still frame.
+- **Theme changes** re-read the CSS tokens.
+- **Cost:** a few thousand primitives per frame. The page holds 60fps in headless Chromium.
+
+### Tuning
+
+| To change | Edit |
+| --- | --- |
+| Shape of the scene | `LAND` control points, `CLOUDS`, `FIGURE_X` in `art.js` |
+| Marks / density | `render()` arguments (alpha, contour levels, marker frequency, scatter counts) and the draw functions |
+| Motion amount / speed | `wob()` (vertex wobble), the `sin(t * …)` terms in `contours`, `cloud`, `snow` |
+| Colours, line weight, overall opacity, text-column thinning | `--land-*`, `--land-weight`, `--land-mask`, `--art-opacity` in `styles.css` |
 
 ## Decisions
 
@@ -87,17 +95,17 @@ Below 720px wide, doodles marked `wide` (bottom-left and top-right ones) are ski
 - **Reserved nav column, mirrored on the right.** Content is centred and never moves when the nav toggles.
 - **Experience detail replaces the list in place** (`#experiences/<id>`) rather than opening a modal: it feels like turning a page in the same archive, is linkable, and keeps the back button meaningful.
 - **Projects kept as a full list** (not click-through) in this version. They share the index/hairline styling with Experiences; a structural redesign is a future option.
-- **Procedural canvas, not image files or SVG.** Continuous data-driven animation is simplest to draw per frame; colours are read from CSS tokens on theme change, so the artwork stays theme-aware and independent of content.
+- **Procedural canvas, not an image or SVG.** Continuous data-driven animation is simplest to draw per frame; the landscape is resolution-independent and theme-aware via CSS tokens, and stays independent of content.
+- **Hand-placed control points + noise, not random terrain or image tracing.** Keeps the recognisable shape of the remembered place while the noise supplies rock and irregularity.
 - **No theme persistence.** Still an open decision in `SPEC.md`.
 
 ## Future directions (not implemented)
 
 Exploratory only — none of these are requirements.
 
-- More doodles (e.g. string-of-pearls as a time series, succulents as radar charts, ivy as a random walk).
-- Gentle interactivity (e.g. hovering near a doodle nudges its data).
-- More expressive page transitions.
-- Per-experience or per-project doodles.
+- Refine the ridgelines against the reference photograph.
+- Time-of-day palettes, or weather (cloud density) as a slowly varying parameter.
+- Gentle interactivity (e.g. the cursor perturbing nearby data points).
+- More expressive page transitions; per-page camera framing of the same landscape.
 - Projects detail views and interactive demos.
-- Mathematical or scientific visualisations as content.
 - Remembered theme preference; a dedicated mobile navigation design.

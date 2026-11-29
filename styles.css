@@ -21,9 +21,17 @@
   --muted: #8e8e8a;
   --rule: #2c2c2c;
   --focus: #e8e8e6;
-  --art: #a9b8a3;
-  --art-accent: #cdd9a8;
-  --art-opacity: 0.55;
+  --art-opacity: 0.8;
+  /* Alpine landscape (art.js): faded night palette, notebook feel */
+  --land-sky: #9489b6;      /* dusty lavender */
+  --land-far: #6f88ad;      /* dusty blue */
+  --land-mid: #8d9a96;      /* slate */
+  --land-near: #7c9a80;     /* muted green */
+  --land-meadow: #98b07a;   /* meadow green */
+  --land-snow: #e4dfcf;     /* warm ivory */
+  --land-figure: #d9d4c4;
+  --land-weight: 1;
+  --land-mask: 0.62;        /* how much the art thins behind the text column */
   color-scheme: dark;
 }
 
@@ -35,9 +43,17 @@
   --muted: #676c63;
   --rule: #dcd8cd;
   --focus: #1d201c;
-  --art: #47533f;
-  --art-accent: #9a5a2e;
-  --art-opacity: 0.6;
+  --art-opacity: 0.85;
+  /* Alpine landscape (art.js): pencil-and-wash on paper */
+  --land-sky: #a79cbf;
+  --land-far: #8797b0;
+  --land-mid: #6e7a74;
+  --land-near: #73906f;
+  --land-meadow: #7f9a62;
+  --land-snow: #8fa0b5;     /* snow reads as cool blue-grey on paper */
+  --land-figure: #3d413b;
+  --land-weight: 0.8;
+  --land-mask: 0.6;
   color-scheme: light;
 }
 
@@ -466,7 +482,6 @@ button {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  color: var(--art);
 }
 
 .art canvas {
@@ -483,7 +498,7 @@ button {
    ========================================================================= */
 @media (max-width: 1100px) {
   .content { right: 0; }
-  [data-theme] { --art-opacity: 0.3; }
+  [data-theme] { --art-opacity: 0.55; }
 }
 
 /* =========================================================================
@@ -533,7 +548,7 @@ button {
   .project-date { grid-column: 2; }
   .project-body { padding-left: calc(1.75rem + 0.75rem); }
 
-  [data-theme] { --art-opacity: 0.22; }
+  [data-theme] { --art-opacity: 0.35; }
 }
 
 @media (prefers-reduced-motion: reduce) {
