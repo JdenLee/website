@@ -22,7 +22,7 @@ Placeholder and mock content is used wherever real personal information has not 
 
 - Minimal and understated; clean, intentional whitespace. Generous negative space; not every empty area needs filling.
 - Consistent global layout across all pages; navigation clearly separated from content.
-- Primary content horizontally centred.
+- Primary content left of centre on wide screens (scenery on the right), centred on narrower screens.
 - Dark and light themes, both intentionally designed.
 - Fixed overall layout; only content areas scroll.
 - Minimalism through positioning, spacing and typography — not cards, borders or decorative containers.
@@ -36,7 +36,7 @@ Four persistent areas:
 
 1. Name / identity element (top-left).
 2. Collapsible vertical navigation (left, vertically centred).
-3. Main content area (horizontally centred).
+3. Main content area (left of centre on wide screens).
 4. Theme switch.
 
 Plus a decorative background artwork layer behind everything (§9).
