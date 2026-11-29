@@ -1,32 +1,37 @@
 /*
- * Background artwork — "computational naturalism", houseplant edition.
+ * Background artwork — computational doodles.
  *
- * Each page shows a potted houseplant fused with one recognisable piece of
- * data-science / machine-learning imagery:
+ * Houseplants that look like they were discovered by accident while
+ * plotting things in a notebook. The computational structure *is* the
+ * plant, and the motion comes from that structure changing:
  *
- *   home         Monstera climbing a moss pole drawn as a chart's y-axis,
- *                planted in a pot banded with a bar chart.
- *   experiences  Pothos vine climbing a chart grid as a training curve
- *                (leaves at each data point), a dashed validation curve beside it.
- *   projects     Snake plant whose leaves are histogram bars under a fitted
- *                bell curve; the pot carries a scatter plot + regression line.
- *   contact      Pilea whose round leaves are the output nodes of a neural
- *                network wired to hidden nodes along the stem; the pot
- *                carries a confusion matrix.
- *   every page   A small cactus in the bottom-left corner, its pot marked
- *                with a small chart.
+ *   pothos     a line graph hanging from an axis; new data points arrive at
+ *              the top and the vine (and its leaves) slide down as it grows
+ *   cactus     a bar chart (arms are floating waterfall bars); values drift
+ *   dandelion  a 2D scatter with its covariance ellipse; now and then an
+ *              outlier detaches and drifts away, and the head slowly regrows
+ *   willow     branches are loss curves (epochs ↓, loss →) that keep retraining
+ *   lavender   florets are tiny violin plots whose distributions shift
+ *   fern       fractal recursion; the deepest iteration fades in and out
+ *   monstera   a heatmap leaf; missing values are the perforations
+ *   bonsai     a decision tree that is slowly pruned and regrown; a sample
+ *              occasionally travels root → leaf (an inference path)
  *
- * No text or numbers. Drawn as static SVG from fixed seeds; colour comes from
- * CSS (currentColor / --art tokens) so it follows the theme.
- * Purely decorative: aria-hidden, ignores the pointer.
+ * Rendered on one <canvas> at ≤30fps; paused when the tab is hidden; a single
+ * still frame when the visitor prefers reduced motion. Signals are sums of
+ * incommensurate slow sines, so nothing loops visibly. Colours come from the
+ * --art / --art-accent CSS tokens. No text, numbers or glyphs.
+ *
  * Public API: window.Art.show(pageId)
  */
 (function () {
   'use strict';
 
-  var PI = Math.PI;
+  var PI = Math.PI, TAU = PI * 2;
 
-  // Seeded randomness (mulberry32) — same seed, same drawing.
+  // ---------------------------------------------------------------------------
+  // Randomness & signals
+
   function rng(seed) {
     return function () {
       seed = (seed + 0x6D2B79F5) | 0;
@@ -36,51 +41,88 @@
     };
   }
 
-  function f(n) { return Math.round(n * 10) / 10; }
+  function hash(n, s) { var x = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
 
-  // ---------------------------------------------------------------------------
-  // Sketch: accumulates marks and serialises them to one SVG string.
-  // Open strokes are batched per class into single <path>s.
-  function Sketch(w, h, seed) {
-    this.w = w;
-    this.h = h;
-    this.rand = rng(seed);
-    this.strokes = {};
-    this.shapes = [];
+  // Slow quasi-periodic signal in ~[-1, 1]. Incommensurate frequencies, so it
+  // never visibly repeats.
+  function wave(r, speed) {
+    var f1 = 0.6 + r() * 0.4, f2 = 1.3 + r() * 0.5, f3 = 2.9 + r() * 0.8;
+    var p1 = r() * TAU, p2 = r() * TAU, p3 = r() * TAU;
+    return function (t) {
+      t *= speed;
+      return (Math.sin(t * f1 + p1) + 0.55 * Math.sin(t * f2 * 1.414 + p2) + 0.3 * Math.sin(t * f3 * 0.618 + p3)) / 1.85;
+    };
   }
 
-  Sketch.prototype.r = function (a, b) { return a + (b - a) * this.rand(); };
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function gauss(x, mu, sd) { var z = (x - mu) / sd; return Math.exp(-0.5 * z * z); }
 
-  function d(pts, closed) {
-    return 'M' + pts.map(function (p) { return f(p[0]) + ' ' + f(p[1]); }).join('L') + (closed ? 'Z' : '');
-  }
-
-  // Open polyline (batched).
-  Sketch.prototype.line = function (pts, cls) {
-    cls = cls || '';
-    this.strokes[cls] = (this.strokes[cls] || '') + d(pts);
-  };
-
-  // Closed shape; its class decides the fill (see styles.css).
-  Sketch.prototype.shape = function (pts, cls) {
-    this.shapes.push('<path class="' + (cls || '') + '" d="' + d(pts, true) + '"/>');
-  };
-
-  Sketch.prototype.circle = function (p, r, cls) {
-    this.shapes.push('<circle class="' + (cls || '') + '" cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + f(r) + '"/>');
-  };
-
-  Sketch.prototype.svg = function (cls) {
-    var out = [];
-    for (var k in this.strokes) out.push('<path' + (k ? ' class="' + k + '"' : '') + ' d="' + this.strokes[k] + '"/>');
-    return '<svg class="' + cls + '" viewBox="0 0 ' + this.w + ' ' + this.h + '" preserveAspectRatio="xMaxYMax meet" focusable="false">' +
-      this.shapes.join('') + out.join('') + '</svg>';
-  };
+  // Fixed jitter table: a hand-drawn wobble that stays put between frames.
+  var J = (function () { var r = rng(7), a = []; for (var i = 0; i < 1024; i++) a.push(r() * 2 - 1); return a; })();
+  function jit(i) { return J[((i % 1024) + 1024) % 1024]; }
 
   // ---------------------------------------------------------------------------
-  // Geometry helpers
+  // Pen — thin wrappers over the 2D context
 
-  // Local frame: t runs along `ang`, u perpendicular to it.
+  var ctx, ink = '#999', accent = '#999', fade = 1, reduced = false;
+
+  function trace(pts, o) {
+    var w = o.wob || 0, s = o.seed || 0;
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var x = pts[i][0] + w * jit(s + i * 2), y = pts[i][1] + w * jit(s + i * 2 + 1);
+      if (i === 0) ctx.moveTo(x, y);
+      else if (o.smooth && i < pts.length - 1) {
+        var nx = pts[i + 1][0] + w * jit(s + i * 2 + 2), ny = pts[i + 1][1] + w * jit(s + i * 2 + 3);
+        ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+      } else ctx.lineTo(x, y);
+    }
+  }
+
+  // o: { a: alpha, w: width, wob: wobble, seed, smooth, dash, accent, sketch, fill, close }
+  function line(pts, o) {
+    o = o || {};
+    if (pts.length < 2) return;
+    var a = (o.a == null ? 1 : o.a) * fade;
+    if (a <= 0.005) return;
+    trace(pts, o);
+    if (o.close) ctx.closePath();
+    if (o.fill) {
+      ctx.globalAlpha = o.fill * fade;
+      ctx.fillStyle = o.accent ? accent : ink;
+      ctx.fill();
+    }
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = o.accent ? accent : ink;
+    ctx.lineWidth = o.w || 1;
+    if (o.dash) ctx.setLineDash(o.dash);
+    ctx.stroke();
+    if (o.dash) ctx.setLineDash([]);
+    // Pencil feel: a second, fainter, slightly offset pass.
+    if (o.sketch) {
+      ctx.save();
+      ctx.translate(0.7, -0.5);
+      line(pts, { a: (o.a == null ? 1 : o.a) * 0.3, w: (o.w || 1) * 0.8, wob: (o.wob || 0.5) * 1.6, seed: (o.seed || 0) + 97, smooth: o.smooth, close: o.close, accent: o.accent });
+      ctx.restore();
+    }
+  }
+
+  function dot(p, r, o) {
+    o = o || {};
+    var a = (o.a == null ? 1 : o.a) * fade;
+    if (a <= 0.005) return;
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], r, 0, TAU);
+    if (o.hollow) { ctx.strokeStyle = o.accent ? accent : ink; ctx.lineWidth = o.w || 0.9; ctx.stroke(); }
+    else { ctx.fillStyle = o.accent ? accent : ink; ctx.fill(); }
+  }
+
+  function box(x, y, w, h, o) {
+    line([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], Object.assign({ close: true }, o));
+  }
+
   function frame(p, ang) {
     var c = Math.cos(ang), s = Math.sin(ang);
     return function (t, u) { return [p[0] + c * t - s * u, p[1] + s * t + c * u]; };
@@ -95,391 +137,545 @@
     return pts;
   }
 
-  function ellipse(c, rx, ry, n) {
-    var pts = [];
-    for (var i = 0; i < n; i++) {
-      var a = (i / n) * 2 * PI;
-      pts.push([c[0] + Math.cos(a) * rx, c[1] + Math.sin(a) * ry]);
+  // A small leaf made of two curves meeting at the tip.
+  function lens(p, ang, L, W, o) {
+    var P = frame(p, ang), a = [], b = [];
+    for (var i = 0; i <= 6; i++) {
+      var t = i / 6, u = W * Math.sin(PI * Math.pow(t, 0.8)) * (1 - 0.25 * t);
+      a.push(P(t * L, u));
+      b.unshift(P(t * L, -u));
     }
-    return pts;
-  }
-
-  function gauss(x, mu, sd) { var z = (x - mu) / sd; return Math.exp(-0.5 * z * z); }
-
-  // ---------------------------------------------------------------------------
-  // Pots
-
-  // Tapered pot with a rim. Returns geometry so callers can decorate the body.
-  function pot(s, cx, top, topW, botW, h) {
-    var rimH = Math.min(16, h * 0.16);
-    var rw = topW / 2 + 5;
-    s.shape([[cx - rw, top], [cx + rw, top], [cx + rw, top + rimH], [cx - rw, top + rimH]], 'pot');
-    var y0 = top + rimH, y1 = top + h;
-    s.shape([[cx - topW / 2, y0], [cx + topW / 2, y0], [cx + botW / 2, y1], [cx - botW / 2, y1]], 'pot');
-    // saucer + floor line
-    s.line([[cx - botW / 2 - 10, y1 + 4], [cx + botW / 2 + 10, y1 + 4]]);
-    s.line([[cx - botW / 2 - 40, y1 + 9], [cx + botW / 2 + 40, y1 + 9]], 'f');
-    return {
-      cx: cx, top: top, soil: top + 3, y0: y0, y1: y1,
-      halfAt: function (y) { var t = (y - y0) / (y1 - y0); return topW / 2 + (botW - topW) / 2 * t; }
-    };
-  }
-
-  // Soil: a scattering of small points just inside the rim.
-  function soil(s, P, w, n) {
-    for (var i = 0; i < n; i++) {
-      s.circle([P.cx + s.r(-w, w), P.soil + s.r(-2, 2)], s.r(0.6, 1.2), 'dot');
-    }
-  }
-
-  // Pot decorations — each a small, recognisable chart.
-  function potBars(s, P, n) {
-    var y1 = P.y1 - 10, hmax = (P.y1 - P.y0) - 20;
-    var half = P.halfAt(y1) - 10, bw = (2 * half) / n;
-    s.line([[P.cx - half, y1], [P.cx + half, y1]]);
-    for (var i = 0; i < n; i++) {
-      var h = hmax * (0.3 + 0.7 * gauss(i, n * 0.62, n * 0.3)) * s.r(0.85, 1);
-      var x = P.cx - half + i * bw + bw * 0.18;
-      s.shape([[x, y1], [x, y1 - h], [x + bw * 0.64, y1 - h], [x + bw * 0.64, y1]], 'bar');
-    }
-  }
-
-  function potScatter(s, P) {
-    var y1 = P.y1 - 10, y0 = P.y0 + 8, half = P.halfAt(y1) - 10;
-    var x0 = P.cx - half, x1 = P.cx + half;
-    s.line([[x0, y0], [x0, y1], [x1, y1]]); // axes
-    var n = Math.round(half / 3);
-    for (var i = 0; i < n; i++) {
-      var t = s.rand(), x = x0 + 5 + t * (x1 - x0 - 10);
-      var y = y1 - 5 - t * (y1 - y0 - 10) + s.r(-0.12, 0.12) * (y1 - y0);
-      s.circle([x, y], half > 30 ? 1.5 : 1, 'dot');
-    }
-    s.line([[x0 + 3, y1 - 3], [x1 - 3, y0 + 4]], 'accent'); // regression line
-  }
-
-  function potMatrix(s, P, k) {
-    var size = Math.min(P.y1 - P.y0 - 14, 2 * P.halfAt(P.y1) - 24);
-    var cell = size / k, x0 = P.cx - size / 2, y0 = P.y0 + (P.y1 - P.y0 - size) / 2;
-    for (var i = 0; i < k; i++) {
-      for (var j = 0; j < k; j++) {
-        var strength = i === j ? 0.55 + s.r(0, 0.3) : s.r(0.04, 0.18);
-        var x = x0 + j * cell, y = y0 + i * cell;
-        s.shapes.push('<rect class="cell" x="' + f(x + 0.6) + '" y="' + f(y + 0.6) + '" width="' + f(cell - 1.2) + '" height="' + f(cell - 1.2) + '" fill-opacity="' + strength.toFixed(2) + '"/>');
-      }
-    }
-  }
-
-  function potCurve(s, P) {
-    var y1 = P.y1 - 9, half = P.halfAt(y1) - 8, hgt = (P.y1 - P.y0) - 18;
-    var pts = [];
-    for (var i = 0; i <= 30; i++) {
-      var x = -half + (2 * half) * i / 30;
-      pts.push([P.cx + x, y1 - hgt * gauss(x, 0, half * 0.36)]);
-    }
-    s.line([[P.cx - half, y1], [P.cx + half, y1]]);
-    s.line(pts, 'accent');
+    line(a.concat(b), Object.assign({ close: true, smooth: true, fill: 0.07 }, o));
   }
 
   // ---------------------------------------------------------------------------
-  // Leaves
+  // Doodles. Each draws in local units around its own origin; y grows down.
 
-  // Monstera: heart-based leaf with fenestration slits cut into the margin,
-  // small holes near the midrib, and side veins.
-  function monsteraLeaf(s, base, ang, L, W, slits) {
-    var P = frame(base, ang);
-    var hw = function (t) {
-      var x = (t - 0.42) / 0.58;
-      return x >= 1 || x <= -1 ? 0 : W * Math.pow(1 - x * x, 0.62);
-    };
-    var cuts = [];
-    for (var k = 0; k < slits; k++) cuts.push(0.16 + (0.7 * k) / slits + s.r(-0.02, 0.02));
-
-    function side(sign) {
-      var pts = [], t = -0.13, next = 0;
-      while (t <= 1) {
-        if (next < cuts.length && t >= cuts[next]) {
-          var c = cuts[next++], depth = s.r(0.45, 0.6);
-          pts.push(P(c * L, sign * hw(c)));
-          pts.push(P((c + 0.05) * L, sign * hw(c) * depth));
-          pts.push(P((c + 0.065) * L, sign * hw(c) * (depth + 0.05)));
-          pts.push(P((c + 0.04) * L, sign * hw(c + 0.04)));
-          t = c + 0.065;
-          continue;
-        }
-        pts.push(P(t * L, sign * hw(t)));
-        t += 0.025;
-      }
-      return pts;
+  // Pothos × line graph. Hangs from an axis at the top. Data index s(t) grows
+  // continuously: the newest point enters at the top and everything slides down.
+  function pothos(seed, n, step, amp) {
+    var r = rng(seed), period = 6 + r() * 4, dir = r() < 0.5 ? -1 : 1;
+    function value(j) {
+      return 0.6 * (hash(j, seed) * 2 - 1) + 0.4 * (hash(Math.floor(j / 3), seed + 1) * 2 - 1);
     }
+    function V(u) { var j = Math.floor(u), f = u - j; return value(j) * (1 - f) + value(j + 1) * f; }
+    function xAt(i, u) { return amp * u * Math.min(1, i / 2.2) + dir * i * i * 0.06; }
 
-    var right = side(1), left = side(-1).reverse();
-    s.shape([P(0.02 * L, 0)].concat(right, [P(L, 0)], left), 'leaf');
-    s.line([P(0, 0), P(0.97 * L, 0)]); // midrib
-    cuts.forEach(function (c) {
-      [-1, 1].forEach(function (sign) {
-        s.line([P((c - 0.03) * L, 0), P((c + 0.0) * L, sign * hw(c) * 0.4)], 'f');
-        if (c > 0.25 && c < 0.8) {
-          s.shape(ellipse(P((c + 0.02) * L, sign * hw(c) * 0.24), W * 0.045, W * 0.03, 10), 'hole');
+    return function (t) {
+      // the axis it hangs from
+      line([[-26, 0], [28, 0]], { a: 0.9, wob: 0.5, seed: seed, sketch: true });
+      for (var k = -2; k <= 2; k++) line([[k * 11, 0], [k * 11 + 0.5, 4]], { a: 0.6 });
+
+      var s = t / period, base = Math.floor(s), fs = s - base;
+      var pts = [[0, 0]], marks = [];
+      for (var m = 0; fs + m <= n; m++) {
+        var i = fs + m, j = base - m;
+        var p = [xAt(i, value(j)), i * step];
+        pts.push(p);
+        marks.push({ i: i, j: j, p: p });
+      }
+      pts.push([xAt(n, V(s - n)), n * step]);
+      line(pts, { a: 0.95, wob: 0.4, seed: seed + 3, sketch: true });
+
+      marks.forEach(function (mk) {
+        var emerge = smooth(mk.i / 1.4), tail = smooth((n - mk.i) / 1.8);
+        var a = emerge * tail;
+        dot(mk.p, 1.7, { hollow: true, a: a });
+        if (hash(mk.j, seed + 5) < 0.6) {
+          var side = hash(mk.j, seed + 9) < 0.5 ? -1 : 1;
+          var L = (9 + 8 * hash(mk.j, seed + 3)) * emerge;
+          var ang = PI / 2 + side * (0.8 + 0.5 * hash(mk.j, seed + 11));
+          var stalk = frame(mk.p, ang)(4 * emerge, 0);
+          line([mk.p, stalk], { a: a * 0.8 });
+          lens(stalk, ang + side * 0.15, L, L * 0.42, { a: a * 0.9, wob: 0.3, seed: mk.j });
         }
       });
-    });
-  }
-
-  // Heart-shaped leaf (pothos): cordate base, pointed tip, curved veins.
-  function heartLeaf(s, base, ang, L, W) {
-    var P = frame(base, ang);
-    var hw = function (t) {
-      var x = (t - 0.36) / 0.64;
-      return x >= 1 || x <= -1 ? 0 : W * Math.pow(1 - x * x, 0.75) * (1 - 0.35 * Math.max(0, t - 0.5));
     };
-    var right = [], left = [];
-    for (var t = -0.12; t <= 1.0001; t += 0.04) {
-      right.push(P(t * L, hw(t)));
-      left.unshift(P(t * L, -hw(t)));
-    }
-    s.shape([P(0.03 * L, 0)].concat(right, [P(L, 0)], left), 'leaf');
-    s.line([P(0, 0), P(0.92 * L, 0)]);
-    [-1, 1].forEach(function (sign) {
-      s.line([P(0.05 * L, 0), P(0.3 * L, sign * W * 0.5), P(0.62 * L, sign * W * 0.42)], 'f');
-    });
   }
 
-  // Snake-plant leaf as a histogram bar: tall, flat-sided, pointed tip,
-  // with the plant's horizontal banding.
-  function swordLeaf(s, x, base, w, h, lean) {
-    var tip = [x + w / 2 + lean, base - h];
-    var shoulder = base - h + w * 0.9;
-    s.shape([[x, base], [x + lean * 0.8, shoulder], tip, [x + w + lean * 0.8, shoulder], [x + w, base]], 'leaf');
-    for (var y = base - 10; y > shoulder + 4; y -= 11) {
-      var xo = lean * 0.8 * (base - y) / (base - shoulder), wave = s.r(-2, 2);
-      s.line([[x + xo + 2, y + wave], [x + xo + w * 0.5, y - 2 + wave], [x + xo + w - 2, y + wave]], 'f');
-    }
+  // Cactus × bar chart. Trunk = adjacent bars; arms = floating waterfall bars
+  // joined by short horizontal bars. Each value drifts on its own.
+  function cactus(seed) {
+    var r = rng(seed);
+    var bars = [
+      [-15, 9, 0, 132], [-6, 9, 0, 156], [3, 9, 0, 149], [12, 8, 0, 118],
+      [-45, 8, 54, 44], [-37, 8, 54, 58],
+      [27, 8, 82, 34], [35, 7, 82, 26]
+    ].map(function (b) { return { x: b[0], w: b[1], bottom: b[2], h: b[3], wv: wave(r, 0.11 + r() * 0.06) }; });
+    var strays = [[-58, -6], [-52, -14], [49, -9], [61, -4], [-30, -3]];
+
+    return function (t) {
+      line([[-72, 0], [74, 0]], { a: 0.9, wob: 0.5, seed: seed, sketch: true });
+      for (var x = -66; x <= 70; x += 13) line([[x, 0], [x, 3.5]], { a: 0.5 });
+
+      // arm connectors (sideways bars)
+      box(-29, -58, 14, 7, { a: 0.8, wob: 0.3, seed: seed + 1, fill: 0.06 });
+      box(21, -86, 6, 7, { a: 0.8, wob: 0.3, seed: seed + 2, fill: 0.06 });
+
+      bars.forEach(function (b, k) {
+        var h = b.h * (1 + 0.09 * b.wv(t));
+        var y0 = -b.bottom, y1 = -b.bottom - h;
+        box(b.x, y1, b.w, h, { a: 0.9, wob: 0.35, seed: seed + 10 + k * 9, fill: 0.07 });
+        // a few spines on the outermost edges
+        if (k === 0 || k === 3 || k === 4 || k === 7) {
+          var ex = k === 0 || k === 4 ? b.x : b.x + b.w, dx = k === 0 || k === 4 ? -3 : 3;
+          for (var y = y0 - 10; y > y1 + 6; y -= 15) line([[ex, y], [ex + dx, y - 2]], { a: 0.5 });
+        }
+      });
+      strays.forEach(function (p) { dot(p, 1.1, { a: 0.6 }); });
+    };
   }
 
-  // Pilea leaf: round coin leaf with a peltate centre and radiating veins.
-  function coinLeaf(s, c, r) {
-    s.shape(ellipse(c, r, r * 0.92, 28), 'leaf');
-    for (var i = 0; i < 7; i++) {
-      var a = (i / 7) * 2 * PI + 0.3;
-      s.line([c, [c[0] + Math.cos(a) * r * 0.82, c[1] + Math.sin(a) * r * 0.76]], 'f');
+  // Dandelion × scatter plot, with its 2σ covariance ellipse. Outliers detach
+  // now and then and drift off; their slots slowly refill.
+  function dandelion(seed, H, R) {
+    var r = rng(seed);
+    var bend = (r() - 0.5) * 26;
+    var head = [bend, -H];
+    var pts = [];
+    for (var i = 0; i < 58; i++) {
+      var gx = (r() + r() + r() - 1.5) * 1.15, gy = (r() + r() + r() - 1.5) * 1.15;
+      pts.push({ x: gx * R, y: gy * R * 0.9, hollow: r() < 0.35, wx: wave(r, 0.05), wy: wave(r, 0.05), gone: -1, back: -1 });
     }
-    s.circle(c, 1.8, 'node');
-  }
+    var seeds = [], nextSpawn = null;
 
-  // ---------------------------------------------------------------------------
-  // Scenes
+    function pos(p, t) { return [head[0] + p.x + 2.6 * p.wx(t), head[1] + p.y + 2.6 * p.wy(t)]; }
 
-  // Home — Monstera climbing a y-axis moss pole; bar-chart pot.
-  function monstera(seed) {
-    var s = new Sketch(420, 900, seed);
-    var P = pot(s, 235, 742, 140, 108, 118);
-    potBars(s, P, 9);
-
-    // Moss pole = y-axis: ticks and an arrowhead.
-    var px = 236, pTop = 268;
-    s.line([[px, P.soil], [px, pTop]]);
-    s.line([[px - 5, pTop + 8], [px, pTop], [px + 5, pTop + 8]]);
-    for (var y = P.soil - 22, i = 0; y > pTop + 20; y -= 22, i++) {
-      s.line([[px - (i % 4 === 3 ? 8 : 4), y], [px, y]]);
-    }
-
-    // Petioles from the soil and the pole out to each leaf.
-    var leaves = [
-      { b: [150, 590], a: PI - 0.55, L: 130, W: 54, n: 5, from: [228, P.soil], c: [190, 690] },
-      { b: [300, 560], a: 0.15, L: 112, W: 47, n: 4, from: [244, P.soil], c: [292, 660] },
-      { b: [180, 455], a: PI + 0.35, L: 112, W: 46, n: 4, from: [px, 560], c: [205, 500] },
-      { b: [290, 405], a: -0.45, L: 100, W: 42, n: 4, from: [px, 470], c: [272, 445] },
-      { b: [218, 336], a: -PI / 2 - 0.95, L: 58, W: 24, n: 2, from: [px, 392], c: [222, 366] }
-    ];
-    leaves.forEach(function (l) {
-      s.line(quad(l.from, l.c, l.b, 16));
-      monsteraLeaf(s, l.b, l.a, l.L, l.W, l.n);
-    });
-    // Aerial roots holding the pole.
-    s.line(quad([px, 560], [px - 10, 590], [px - 3, 620], 8), 'f');
-    s.line(quad([px, 470], [px + 10, 500], [px + 2, 528], 8), 'f');
-    soil(s, P, 58, 22);
-    return s.svg('piece piece-main');
-  }
-
-  // Experiences — Pothos climbing a chart grid as a training curve.
-  function pothos(seed) {
-    var s = new Sketch(400, 900, seed);
-    var P = pot(s, 176, 770, 104, 80, 96);
-    potCurve(s, P);
-
-    // Chart: axes with ticks and a faint grid (the trellis).
-    var x0 = 140, x1 = 392, y0 = 735, y1 = 300;
-    s.line([[x0, y1], [x0, y0], [x1, y0]]);
-    for (var gx = x0 + 42; gx <= x1; gx += 42) {
-      s.line([[gx, y0], [gx, y0 + 4]]);
-      s.line([[gx, y0], [gx, y1]], 'f d');
-    }
-    for (var gy = y0 - 48; gy >= y1; gy -= 48) {
-      s.line([[x0 - 4, gy], [x0, gy]]);
-      s.line([[x0, gy], [x1, gy]], 'f d');
-    }
-
-    // Training curve (the vine) and validation curve (dashed).
-    var n = 11, train = [], val = [];
-    for (var i = 0; i < n; i++) {
-      var x = x0 + 8 + (i / (n - 1)) * (x1 - x0 - 16);
-      var acc = 1 - Math.exp(-i / 2.6);
-      train.push([x, y0 - 30 - acc * 360 + (i ? s.r(-9, 9) : 0)]);
-      val.push([x, y0 - 30 - acc * 315 + (i ? s.r(-12, 12) : 0)]);
-    }
-    s.line(quad([P.cx - 6, P.soil], [x0 - 10, y0 - 10], train[0], 10));
-    s.line(train);
-    s.line(val, 'd');
-    val.forEach(function (p) { s.circle(p, 1.3, 'dot'); });
-
-    // Leaves alternate above and below the curve, perpendicular to it.
-    train.forEach(function (p, k) {
-      var q = train[Math.min(n - 1, k + 1)], o = train[Math.max(0, k - 1)];
-      var heading = Math.atan2(q[1] - o[1], q[0] - o[0]);
-      var side = k % 2 ? 1 : -1;
-      var L = s.r(24, 30);
-      heartLeaf(s, p, heading + side * s.r(1.2, 1.45), L, L * 0.42);
-      s.circle(p, 2.3, 'node');
-    });
-    // A runner trailing past the last point.
-    var last = train[n - 1];
-    var end = [last[0] - 4, last[1] + 120];
-    s.line(quad(last, [last[0] + 8, last[1] + 60], end, 10));
-    heartLeaf(s, end, PI / 2 + 0.3, 26, 11);
-    soil(s, P, 42, 14);
-    return s.svg('piece piece-main');
-  }
-
-  // Projects — Snake plant whose leaves are histogram bars under a bell curve.
-  function snakePlant(seed) {
-    var s = new Sketch(420, 900, seed);
-    var P = pot(s, 250, 742, 172, 136, 120);
-    potScatter(s, P);
-
-    var n = 9, bw = 17, gap = 2.5, hmax = 400;
-    var start = P.cx - (n * bw + (n - 1) * gap) / 2;
-    var mu = (n - 1) / 2, sd = 2.1;
-    for (var i = 0; i < n; i++) {
-      var h = hmax * gauss(i, mu, sd) * s.r(0.9, 1.04) + 40;
-      var lean = (i - mu) * 2.2;
-      swordLeaf(s, start + i * (bw + gap), P.soil, bw, h, lean);
-    }
-    // Fitted normal curve over the bars.
-    var curve = [];
-    for (var k = 0; k <= 60; k++) {
-      var xi = -1.2 + (n + 0.4) * k / 60;
-      curve.push([start + xi * (bw + gap) + bw / 2 + (xi - mu) * 2.2, P.soil - 40 - hmax * 1.05 * gauss(xi, mu, sd) - 18]);
-    }
-    s.line(curve, 'accent');
-    soil(s, P, 78, 26);
-    return s.svg('piece piece-main');
-  }
-
-  // Contact — Pilea as a neural network: hidden nodes along the stem,
-  // round leaves as the output layer, roots as the inputs.
-  function pilea(seed) {
-    var s = new Sketch(400, 900, seed);
-    var P = pot(s, 236, 772, 118, 94, 100);
-    potMatrix(s, P, 3);
-
-    var hidden = [];
-    for (var i = 0; i < 5; i++) hidden.push([236 + Math.sin(i * 1.3) * 3, P.soil - 40 - i * 52]);
-    s.line([[236, P.soil]].concat(hidden));
-
-    var cx = 236, cy = 540, leaves = [];
-    for (var k = 0; k < 9; k++) {
-      var a = PI + 0.12 + (k / 8) * (PI - 0.24);
-      leaves.push({ c: [cx + Math.cos(a) * 130 * s.r(0.94, 1.04), cy + Math.sin(a) * 175 * s.r(0.92, 1.02)], r: s.r(15, 21) });
-    }
-
-    // Which hidden node each leaf's petiole grows from: nearest by height.
-    leaves.forEach(function (l) {
-      var best = 0;
-      hidden.forEach(function (h, j) { if (Math.abs(h[1] - l.c[1] - 30) < Math.abs(hidden[best][1] - l.c[1] - 30)) best = j; });
-      l.own = best;
-    });
-    // Dense-layer connections (faint), then the real petioles.
-    leaves.forEach(function (l) {
-      hidden.forEach(function (h, j) { if (j !== l.own) s.line([h, l.c], 'f'); });
-    });
-    leaves.forEach(function (l) {
-      var h = hidden[l.own];
-      s.line(quad(h, [(h[0] + l.c[0]) / 2, Math.min(h[1], l.c[1]) - 16], l.c, 12));
-      coinLeaf(s, l.c, l.r);
-    });
-    hidden.forEach(function (h) { s.circle(h, 3.2, 'node'); });
-
-    // Input layer: three nodes in the soil, wired to the first hidden node.
-    [-34, 0, 34].forEach(function (dx) {
-      var p = [236 + dx, P.soil + 9];
-      s.line([p, hidden[0]], 'f');
-      s.circle(p, 2.6, 'node');
-    });
-    soil(s, P, 50, 16);
-    return s.svg('piece piece-main');
-  }
-
-  // Bottom-left companion: a small cactus; the pot's chart varies per page.
-  function cactus(seed, mark) {
-    var s = new Sketch(200, 240, seed);
-    var P = pot(s, 96, 168, 64, 50, 56);
-    if (mark === 'bars') potBars(s, P, 5);
-    else if (mark === 'curve') potCurve(s, P);
-    else if (mark === 'scatter') potScatter(s, P);
-    else potMatrix(s, P, 2);
-
-    function column(x, yb, w, h) {
-      var pts = [[x - w / 2, yb]];
-      for (var i = 0; i <= 12; i++) {
-        var a = PI + (i / 12) * PI;
-        pts.push([x + Math.cos(a) * w / 2, yb - h + w / 2 + Math.sin(a) * w / 2]);
+    return function (t) {
+      if (nextSpawn === null) nextSpawn = t + 4 + r() * 6;
+      if (!reduced && t > nextSpawn) {
+        // detach the point farthest from the centre that is still attached
+        var best = -1, bd = -1;
+        pts.forEach(function (p, k) {
+          if (t < p.back) return;
+          var d = Math.hypot(p.x, p.y) * (0.7 + 0.6 * r());
+          if (d > bd) { bd = d; best = k; }
+        });
+        if (best >= 0) {
+          var p = pts[best];
+          p.gone = t; p.back = t + 40;
+          seeds.push({ born: t, from: pos(p, t), ph: r() * TAU, dx: 1.6 + r() * 1.4, dy: -(1 + r() * 1.2) });
+        }
+        nextSpawn = t + 8 + r() * 14;
       }
-      pts.push([x + w / 2, yb]);
-      s.shape(pts, 'leaf');
-      [-0.22, 0.22].forEach(function (o) { s.line([[x + o * w, yb], [x + o * w, yb - h + w * 0.5]], 'f'); });
-      for (var y = yb - 8; y > yb - h + w * 0.4; y -= 9) {
-        [-0.5, 0, 0.5].forEach(function (o) {
-          var p = [x + o * w * 0.9, y + (o ? 4 : 0)];
-          s.line([[p[0] - 1.4, p[1] - 1.4], [p[0] + 1.4, p[1] + 1.4]], 'f');
-          s.line([[p[0] - 1.4, p[1] + 1.4], [p[0] + 1.4, p[1] - 1.4]], 'f');
+
+      // stem and toothed leaves
+      line(quad([0, 0], [bend * 1.6, -H * 0.5], [head[0], head[1] + R * 0.4], 14), { a: 0.9, wob: 0.5, seed: seed, smooth: true, sketch: true });
+      [[-1, 30], [1, 24]].forEach(function (l, k) {
+        var leaf = [[0, 0]];
+        for (var q = 1; q <= 6; q++) leaf.push([l[0] * q * l[1] / 6, -q * 3.2 + (q % 2 ? -3 : 0)]);
+        line(leaf, { a: 0.7, wob: 0.4, seed: seed + 20 + k });
+      });
+
+      // the scatter
+      var vis = [];
+      pts.forEach(function (p) {
+        var a = 1;
+        if (p.back > t) a = smooth((t - (p.back - 10)) / 10);
+        if (a <= 0) return;
+        var q = pos(p, t);
+        vis.push(q);
+        dot(q, p.hollow ? 1.6 : 1.15, { hollow: p.hollow, a: a });
+      });
+
+      // covariance ellipse of what's left
+      if (vis.length > 3) {
+        var mx = 0, my = 0;
+        vis.forEach(function (q) { mx += q[0]; my += q[1]; });
+        mx /= vis.length; my /= vis.length;
+        var sxx = 0, syy = 0, sxy = 0;
+        vis.forEach(function (q) { var dx = q[0] - mx, dy = q[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; });
+        sxx /= vis.length; syy /= vis.length; sxy /= vis.length;
+        var th = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+        var mid = (sxx + syy) / 2, rad = Math.sqrt(Math.pow((sxx - syy) / 2, 2) + sxy * sxy);
+        ctx.globalAlpha = 0.45 * fade;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.ellipse(mx, my, 2 * Math.sqrt(mid + rad), 2 * Math.sqrt(Math.max(0.1, mid - rad)), th, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        dot([mx, my], 1.6, { accent: true });
+      }
+
+      // drifting outliers
+      seeds = seeds.filter(function (sd) { return t - sd.born < 36; });
+      seeds.forEach(function (sd) {
+        var age = t - sd.born;
+        var p = [sd.from[0] + age * sd.dx + 7 * Math.sin(age * 0.35 + sd.ph), sd.from[1] + age * sd.dy - 4 * Math.sin(age * 0.27)];
+        var a = smooth(age / 2) * (1 - smooth((age - 22) / 14));
+        dot(p, 1.3, { a: a, accent: true });
+        for (var k = -1; k <= 1; k++) line([p, [p[0] + k * 2.4, p[1] - 4.5]], { a: a * 0.6 });
+      });
+    };
+  }
+
+  // Willow × loss curves. Each branch is a loss curve turned on its side:
+  // epochs run down, loss runs sideways, so the curve droops. They keep
+  // "retraining" — τ and the mini-batch noise drift.
+  function willow(seed) {
+    var r = rng(seed);
+    var limb = [];
+    for (var i = 0; i <= 16; i++) { var u = i / 16; limb.push([-290 * u, 34 * u + 26 * Math.sin(PI * u)]); }
+    var branches = [];
+    for (var k = 0; k < 9; k++) {
+      var u2 = 0.08 + 0.86 * (k / 8) + (r() - 0.5) * 0.05;
+      var idx = Math.round(u2 * 16);
+      branches.push({
+        at: limb[idx], M: 14 + Math.floor(r() * 16), W: 26 + r() * 48, tau: 1.6 + r() * 2.6,
+        step: 6.5 + r() * 2, dir: r() < 0.7 ? -1 : 1, wt: wave(r, 0.035), wn: wave(r, 0.06), ph: r() * TAU
+      });
+    }
+    return function (t) {
+      line(limb, { a: 1, w: 1.4, wob: 0.6, seed: seed, smooth: true, sketch: true });
+      branches.forEach(function (b, k) {
+        var tau = b.tau * (1 + 0.35 * b.wt(t));
+        var pts = [];
+        for (var e = 0; e <= b.M; e++) {
+          var noise = 0.035 * Math.sin(e * 1.9 + b.ph + t * 0.05) * (1 + b.wn(t));
+          var loss = Math.exp(-e / tau) + noise * (e > 0 ? 1 : 0);
+          pts.push([b.at[0] + b.dir * b.W * (1 - loss), b.at[1] + e * b.step]);
+        }
+        line(pts, { a: 0.85, wob: 0.3, seed: seed + k * 31 });
+        for (var e2 = 3; e2 < pts.length; e2 += 2) {
+          var side = (e2 / 2) % 2 ? 1 : -1, p = pts[e2];
+          line([p, [p[0] + side * 4.5, p[1] + 5]], { a: 0.55 });
+        }
+      });
+    };
+  }
+
+  // Lavender × probability distributions. Florets are tiny violin plots whose
+  // spread and centre shift.
+  function lavender(seed) {
+    var r = rng(seed);
+    var stems = [];
+    for (var k = 0; k < 4; k++) {
+      var florets = [];
+      for (var q = 0; q < 9; q++) florets.push({ wa: wave(r, 0.07), wm: wave(r, 0.05) });
+      stems.push({ x: (k - 1.5) * 6 + (r() - 0.5) * 4, lean: (k - 1.5) * 0.12 + (r() - 0.5) * 0.08, h: 110 + r() * 55, florets: florets });
+    }
+    return function (t) {
+      stems.forEach(function (st, k) {
+        var P = frame([st.x, 0], -PI / 2 + st.lean);
+        var pts = [];
+        for (var i = 0; i <= 10; i++) pts.push(P(st.h * i / 10, 2.5 * Math.sin(i * 0.5 + k)));
+        line(pts, { a: 0.9, wob: 0.4, seed: seed + k * 13, smooth: true });
+        st.florets.forEach(function (fl, q) {
+          var f = 0.56 + 0.44 * (q / 9);
+          var c = st.h * f, A = 3.6 * (1 - 0.45 * q / 9) * (1 + 0.3 * fl.wa(t)), mu = 1.4 * fl.wm(t), sd = 2.4;
+          var left = [], right = [];
+          for (var v = -7; v <= 7; v += 1.4) {
+            var g = A * gauss(v, mu, sd);
+            right.push(P(c + v, g));
+            left.unshift(P(c + v, -g));
+          }
+          line(right.concat(left), { a: 0.75, close: true, fill: 0.1, w: 0.8 });
+        });
+      });
+      // grassy leaves at the base
+      [[-16, -26], [-6, -34], [9, -30], [18, -22]].forEach(function (l, k) {
+        line(quad([0, 0], [l[0] * 0.4, l[1] * 0.7], l, 6), { a: 0.6, wob: 0.3, seed: seed + 50 + k });
+      });
+    };
+  }
+
+  // Fern × fractal recursion. The same rule at three scales; the curl and the
+  // deepest iteration drift, so the frond slowly breathes in and out of detail.
+  function fern(seed) {
+    var r = rng(seed), wc = wave(r, 0.05), wd = wave(r, 0.04);
+
+    function frond(p, ang, len, depth, curl, id, a) {
+      var n = depth === 2 ? 16 : depth === 1 ? 8 : 5;
+      var seg = len / n, pts = [p], x = p[0], y = p[1], h = ang;
+      for (var i = 0; i < n; i++) {
+        h += curl * (1 + 3 * Math.pow(i / n, 3));
+        x += Math.cos(h) * seg; y += Math.sin(h) * seg;
+        pts.push([x, y]);
+      }
+      line(pts, { a: a, wob: depth === 2 ? 0.4 : 0.15, seed: id, smooth: depth === 2, sketch: depth === 2, w: depth === 0 ? 0.7 : 1 });
+      if (depth === 0) return;
+      for (var k = 1; k < n - 1; k++) {
+        var side = k % 2 ? 1 : -1;
+        var cl = len * (depth === 2 ? 0.3 : 0.34) * (1 - 0.8 * k / n) * (0.75 + 0.5 * hash(id * 31 + k, seed));
+        if (cl < 3) continue;
+        var q = pts[k], q2 = pts[k + 1];
+        var hd = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
+        var childA = depth === 2 ? a : a * iter;
+        frond(q, hd + side * (1.15 + 0.15 * hash(k, id)), cl, depth - 1, side * 0.035, id * 31 + k, childA);
+      }
+    }
+    var iter = 1;
+    return function (t) {
+      iter = 0.35 + 0.65 * smooth(0.5 + 0.8 * wd(t));
+      var curl = 0.045 + 0.02 * wc(t);
+      frond([0, 0], -PI / 2 + 0.22, 190, 2, -curl, 3, 0.9);
+      frond([-26, 0], -PI / 2 - 0.55, 100, 2, curl * 1.2, 5, 0.65);
+      // an unrolled fiddlehead
+      var sp = [];
+      for (var th = 0; th < 3.4 * PI; th += 0.25) {
+        var rr = 14 * Math.exp(-0.3 * th);
+        sp.push([52 + Math.cos(th + 0.4) * rr, -50 + Math.sin(th + 0.4) * rr]);
+      }
+      line([[40, 0], [50, -22], [52 + Math.cos(0.4) * 14, -50 + Math.sin(0.4) * 14]], { a: 0.7, smooth: true });
+      line(sp, { a: 0.7, smooth: true });
+    };
+  }
+
+  // Monstera × heatmap. A grid of cells clipped to a leaf; missing values form
+  // the slits and holes; heat drifts slowly across the leaf.
+  function monstera(seed) {
+    var r = rng(seed), L = 210, W = 80, cell = 9;
+    function hw(u) {
+      var x = (u / L - 0.42) / 0.58;
+      return x >= 1 || x <= -1 ? 0 : W * Math.pow(1 - x * x, 0.62);
+    }
+    var slits = [0.2, 0.34, 0.48, 0.62, 0.76].map(function (s) { return s * L; });
+    var cells = [];
+    for (var u = -0.12 * L; u < L; u += cell) {
+      for (var v = -W; v < W; v += cell) {
+        var cu = u + cell / 2, cv = v + cell / 2, h = hw(cu);
+        if (Math.abs(cv) > h - 2 || h < 6) continue;
+        if (cu < 4 && Math.abs(cv) < 6) continue; // the sinus at the base
+        var av = Math.abs(cv), missing = false;
+        slits.forEach(function (s, k) {
+          var sOff = (k % 2 ? 4 : -3);
+          if (av > 0.42 * h && Math.abs(cu - (s + sOff + 0.45 * (av - 0.42 * h))) < cell * 0.95) missing = true;
+          if (av > 0.14 * h && av < 0.3 * h && Math.abs(cu - (s + 0.07 * L)) < cell * 0.6 && hash(k, Math.sign(cv)) < 0.75) missing = true;
+        });
+        if (hash(cu * 3.1 + cv, seed) < 0.03) missing = true; // a stray NaN
+        if (!missing) cells.push({ u: cu, v: cv, ph: r() * TAU });
+      }
+    }
+    var leafBase = [-120, -6], ang = PI - 0.32;
+
+    return function (t) {
+      line(quad([6, 70], [-60, 64], leafBase, 12), { a: 0.9, wob: 0.6, seed: seed, smooth: true, sketch: true });
+      ctx.save();
+      ctx.translate(leafBase[0], leafBase[1]);
+      ctx.rotate(ang);
+      line([[0, 0], [L * 0.96, 0]], { a: 0.7, wob: 0.4, seed: seed + 6 });
+      ctx.fillStyle = ink;
+      cells.forEach(function (c) {
+        var val = 0.5 + 0.5 * (0.55 * Math.sin(c.u * 0.03 + t * 0.11 + c.ph * 0.25) + 0.45 * Math.sin(c.v * 0.05 - t * 0.08 + c.u * 0.01));
+        ctx.globalAlpha = (0.1 + 0.55 * val * val) * fade;
+        ctx.fillRect(c.u - cell / 2 + 1, c.v - cell / 2 + 1, cell - 2, cell - 2);
+      });
+      ctx.restore();
+    };
+  }
+
+  // Bonsai × decision tree. Young splits are slowly pruned and regrown; now
+  // and then a sample travels root → leaf and lights up its leaf node.
+  function bonsai(seed) {
+    var r = rng(seed), nodes = [];
+
+    function build(parent, dx, dy, depth) {
+      var node = { parent: parent, dx: dx, dy: dy, depth: depth, kids: [], wv: wave(r, 0.025 + r() * 0.02), pos: null, g: 1 };
+      nodes.push(node);
+      if (depth > 0) {
+        var ang = Math.atan2(dy, dx), len = Math.hypot(dx, dy) * (0.66 + r() * 0.12);
+        var spread = 0.5 + r() * 0.35;
+        [-1, 1].forEach(function (side) {
+          // bonsai: branches flatten toward horizontal pads
+          var a = ang + side * spread;
+          a = a + (-PI / 2 - a) * -0.18;
+          node.kids.push(build(node, Math.cos(a) * len, Math.sin(a) * len, depth - 1));
         });
       }
+      return node;
     }
-    column(96, P.soil, 26, 104);
-    s.line([[84, P.soil - 52], [66, P.soil - 54], [62, P.soil - 64]]);
-    column(62, P.soil - 64, 15, 36);
-    s.line([[108, P.soil - 66], [126, P.soil - 70]]);
-    column(126, P.soil - 70, 14, 30);
-    return s.svg('piece piece-ground');
+    var root = build(null, -14, -56, 5);
+    var trunk = [[0, -20], [10, -34], [-8, -52], [-14, -76]];
+    var pulse = null, nextPulse = null, lit = null;
+
+    function layout(n, from, g) {
+      n.g = n.parent && n.depth <= 2 ? clamp(1.25 + 1.7 * n.wv(tNow), 0, 1) : 1;
+      var gg = g * n.g;
+      n.from = from;
+      n.pos = [from[0] + n.dx * gg, from[1] + n.dy * gg];
+      n.alpha = gg;
+      n.kids.forEach(function (k) { layout(k, n.pos, gg); });
+    }
+    var tNow = 0;
+
+    function drawNode(n) {
+      if (n.alpha < 0.03) return;
+      line([n.from, n.pos], { a: n.alpha * 0.9, w: 0.6 + n.depth * 0.25, wob: 0.3, seed: seed + nodes.indexOf(n) * 7, sketch: n.depth >= 3 });
+      if (n.kids.length) {
+        dot(n.pos, 1.8, { hollow: true, a: n.alpha });
+        n.kids.forEach(drawNode);
+      } else {
+        // leaf node: a small cluster of boxes, like a tree diagram's leaves
+        for (var k = 0; k < 3; k++) {
+          var x = n.pos[0] - 6 + k * 4.5 + jit(k + nodes.indexOf(n)) * 1.5, y = n.pos[1] - 4 - (k === 1 ? 3 : 0);
+          var isLit = lit && lit.node === n;
+          var la = isLit ? 1 - smooth((tNow - lit.at) / 3) : 0;
+          box(x, y, 4, 4, { a: n.alpha * 0.8, w: 0.7, fill: 0.12 + 0.5 * la, accent: la > 0.05 });
+        }
+      }
+    }
+
+    return function (t) {
+      tNow = t;
+      // pot
+      box(-62, -20, 124, 16, { a: 0.85, wob: 0.6, seed: seed, sketch: true, fill: 0.04 });
+      line([[-48, -4], [-44, 0]], { a: 0.7 });
+      line([[48, -4], [44, 0]], { a: 0.7 });
+      line(trunk, { a: 1, w: 2.2, wob: 0.7, seed: seed + 1, smooth: true, sketch: true });
+
+      layout(root, trunk[trunk.length - 1], 1);
+      drawNode(root);
+
+      // inference path
+      if (nextPulse === null) nextPulse = t + 3 + r() * 4;
+      if (!reduced && !pulse && t > nextPulse) {
+        var path = [root], n = root;
+        while (n.kids.length) {
+          var open = n.kids.filter(function (k) { return k.g > 0.85; });
+          if (!open.length) break;
+          n = open[Math.floor(r() * open.length)];
+          path.push(n);
+        }
+        if (!n.kids.length) pulse = { path: path, at: t };
+        nextPulse = t + 8 + r() * 9;
+      }
+      if (pulse) {
+        var e = (t - pulse.at) / 0.8, i = Math.floor(e);
+        if (i >= pulse.path.length - 1) {
+          lit = { node: pulse.path[pulse.path.length - 1], at: t };
+          pulse = null;
+        } else {
+          var a = pulse.path[i].pos, b = pulse.path[i + 1].pos, f = smooth(e - i);
+          dot([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], 2, { accent: true });
+        }
+      }
+    };
   }
 
   // ---------------------------------------------------------------------------
+  // Scenes: where each doodle grows from. `at` is the viewport corner the
+  // offsets are measured from (in px at scale 1). `wide` doodles are skipped
+  // on narrow screens.
   var SCENES = {
-    home: function () { return monstera(11) + cactus(101, 'curve'); },
-    experiences: function () { return pothos(23) + cactus(202, 'bars'); },
-    projects: function () { return snakePlant(37) + cactus(303, 'matrix'); },
-    contact: function () { return pilea(41) + cactus(404, 'scatter'); }
+    home: [
+      { make: function () { return pothos(3, 13, 21, 15); }, at: 'tr', x: 210, y: 0, wide: true },
+      { make: function () { return pothos(5, 8, 19, 11); }, at: 'tr', x: 140, y: 0, wide: true },
+      { make: function () { return dandelion(9, 190, 30); }, at: 'br', x: 150, y: 48 },
+      { make: function () { return cactus(13); }, at: 'bl', x: 96, y: 40, wide: true }
+    ],
+    experiences: [
+      { make: function () { return willow(21); }, at: 'tr', x: 0, y: 96 },
+      { make: function () { return lavender(23); }, at: 'bl', x: 92, y: 36, wide: true }
+    ],
+    projects: [
+      { make: function () { return monstera(31); }, at: 'br', x: 0, y: 330 },
+      { make: function () { return fern(33); }, at: 'bl', x: 78, y: 30, wide: true }
+    ],
+    contact: [
+      { make: function () { return bonsai(41); }, at: 'br', x: 190, y: 44 },
+      { make: function () { return pothos(43, 9, 20, 12); }, at: 'tr', x: 170, y: 0, wide: true }
+    ]
   };
 
-  var layer = document.getElementById('art');
-  var built = {};
+  // ---------------------------------------------------------------------------
+  // Renderer
 
-  function show(page) {
-    if (!layer || !SCENES[page]) return;
+  var layer = document.getElementById('art');
+  if (!layer) { window.Art = { show: function () {} }; return; }
+
+  var canvas = document.createElement('canvas');
+  layer.appendChild(canvas);
+  ctx = canvas.getContext('2d');
+
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  reduced = motion.matches;
+
+  var built = {}, current = null, previous = null, switchedAt = 0;
+  var vw = 0, vh = 0, dpr = 1, last = 0, running = false;
+  var T0 = 60 + Math.random() * 600; // start mid-experiment, different each visit
+
+  function readColors() {
+    var cs = getComputedStyle(document.documentElement);
+    ink = cs.getPropertyValue('--art').trim() || ink;
+    accent = cs.getPropertyValue('--art-accent').trim() || accent;
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vw = layer.clientWidth;
+    vh = layer.clientHeight;
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+  }
+
+  function scene(page) {
     if (!built[page]) {
-      var el = document.createElement('div');
-      el.className = 'art-scene';
-      el.dataset.scene = page;
-      el.innerHTML = SCENES[page]();
-      layer.appendChild(el);
-      built[page] = el;
-      void el.offsetWidth; // let the first fade-in run
+      built[page] = SCENES[page].map(function (d) { return { cfg: d, draw: d.make() }; });
     }
-    Object.keys(built).forEach(function (id) {
-      built[id].classList.toggle('is-active', id === page);
+    return built[page];
+  }
+
+  function drawScene(items, alpha, t) {
+    if (!items || alpha <= 0) return;
+    var k = clamp(Math.min(vw / 1440, vh / 900), 0.62, 1.15);
+    var narrow = vw < 720;
+    items.forEach(function (it) {
+      var c = it.cfg;
+      if (narrow && c.wide) return;
+      var x = c.at[1] === 'l' ? c.x * k : vw - c.x * k;
+      var y = c.at[0] === 't' ? c.y * k : vh - c.y * k;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(k, k);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      fade = alpha;
+      it.draw(t);
+      ctx.restore();
     });
   }
+
+  function render(now) {
+    var t = reduced ? 300 : now / 1000 + T0;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, vw, vh);
+    var p = reduced ? 1 : smooth((now - switchedAt) / 900);
+    if (previous && p < 1) drawScene(built[previous], 1 - p, t);
+    drawScene(current && built[current], p, t);
+  }
+
+  function loop(now) {
+    if (reduced) { running = false; return; }
+    requestAnimationFrame(loop);
+    if (now - last < 33) return; // ~30fps is plenty for slow motion
+    last = now;
+    render(now);
+  }
+
+  function start() {
+    if (reduced) { render(performance.now()); return; }
+    if (!running) { running = true; requestAnimationFrame(loop); }
+  }
+
+  function show(page) {
+    if (!SCENES[page] || page === current) return;
+    scene(page);
+    previous = current;
+    current = page;
+    switchedAt = performance.now();
+    start();
+  }
+
+  readColors();
+  resize();
+  window.addEventListener('resize', function () { resize(); if (reduced) render(performance.now()); });
+  new MutationObserver(function () { readColors(); if (reduced) render(performance.now()); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  var onMotion = function () { reduced = motion.matches; start(); };
+  if (motion.addEventListener) motion.addEventListener('change', onMotion);
+  else if (motion.addListener) motion.addListener(onMotion);
 
   window.Art = { show: show };
 })();

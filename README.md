@@ -1,6 +1,6 @@
 # Personal website
 
-Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against a faint background of potted houseplants fused with data-science imagery: a Monstera on a y-axis moss pole, a pothos growing as a training curve, a snake plant histogram, a Pilea neural network.
+Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against faint, slowly animated "computational doodles": plants made of data — a line-graph pothos, a bar-chart cactus, a scatter-plot dandelion, a heatmap monstera, a decision-tree bonsai.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies.
 
@@ -40,7 +40,7 @@ Bracketed values (`[Full Name]`) and the sample experiences/projects are placeho
 index.html      page shell (name, nav, theme switch, empty sections)
 content.js      all site content
 app.js          rendering, routing, nav toggle, theme switch
-art.js          background artwork generator (decorative)
+art.js          animated background doodles (decorative, canvas)
 styles.css      design tokens, layout, typography
 SPEC.md         specification — source of truth for behaviour and design
 CLAUDE.md       context for Claude Code sessions

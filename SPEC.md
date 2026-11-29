@@ -2,7 +2,7 @@
 
 This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-**Status:** V2 implemented. V1 established layout and navigation; V2 added the typography, the Experiences list/detail redesign and the background artwork.
+**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the animated background doodles.
 
 ## 1. Overview
 
@@ -88,24 +88,36 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
-## 9. Background artwork — computational naturalism
+## 9. Background artwork — computational doodles
 
-A subtle artistic background throughout the site. It shows delicate plants, leaves, stems, branches and other natural forms built from the visual language of computer science, data science, statistics and machine learning. Examples of that language include neural networks, data points, distributions, charts, matrices and computational graphs.
+A subtle, animated artistic background throughout the site. The artwork is **computational doodles rather than polished illustrations**: plants that seem to have emerged by accident from experiments with data visualisations, mathematical functions and machine-learning concepts in a notebook.
 
-Requirements:
+### 9.1 Look
 
-- **Integrated anatomy.** Computational elements form the plants' anatomy. Symbols or charts are not placed beside ordinary botanical drawings.
-- **Detail.** The artwork is intricate and thoughtful up close, while staying subtle and unobtrusive at a glance.
-- **Placement.** It occupies negative space around the content, as atmosphere integrated into the environment rather than illustrations placed arbitrarily.
-- **No interference.** It never competes with text, never interferes with navigation or interaction, and never reduces readability.
-- **Tone.** Restrained and sophisticated: not futuristic, cyberpunk, gamified or a "hacker" interface.
-- **Per-page variation.** It may vary between pages, but every page belongs to one cohesive artistic direction.
-- **Separation.** It is purely decorative and kept separate from content and navigation, so it can evolve independently.
-- **Houseplants.** The plants are recognisable potted houseplants.
-- **Recognisable data / ML elements.** The computational elements are recognisable data-science and machine-learning visuals (charts, curves, scatter plots, neural networks, matrices), not random shapes.
-- **No text.** The artwork contains no text, numbers or glyphs.
+- **Built from computation.** The computational structure itself forms the plant (for example, a line graph as a trailing vine, or a bar chart as a cactus). Symbols are not decorated onto ordinary plant drawings.
+- **Recognisable.** Plants are recognisable houseplants or garden plants, built from recognisable data or ML visuals. They are not random shapes.
+- **Doodled.** Organic and imperfect: irregular, asymmetric, hand-drawn wobble, stray data points, uneven spacing, occasionally incomplete. Slightly messy but not cluttered, simple but not generic. No excessive symmetry, annotations or decorative detail.
+- **No text.** No text, numbers or glyphs in the artwork.
+- **Few and clever.** A few simple, clever doodles rather than many elaborate ones. Doodles are not made detailed just to show technical complexity.
+- **Overall feel.** Handcrafted, intellectually curious and quietly alive, somewhere between an experimental notebook, a mathematician's informal sketches, generative botanical art and a minimalist portfolio. It is not a polished, AI-generated-looking template.
 
-The current interpretation, with one specimen per page, is documented in `docs/design.md`.
+### 9.2 Animation
+
+- Slow, subtle, continuous animation that comes from the underlying computational structure changing. Examples: new data points arriving, values fluctuating, distributions shifting, outliers separating, branches pruned and regrown, signals travelling through a structure.
+- No rotating, translating, scaling or swaying of whole illustrations.
+- The motion is understated, organic, continuous without obvious resets, and slightly unpredictable but coherent. It is barely noticeable during normal browsing but interesting when watched. Not everything needs to move.
+- No rapid movement, flashing, excessive particles or dramatic growth sequences.
+- When the visitor prefers reduced motion, the artwork is a still image.
+- Minimal performance overhead: frame rate capped and animation paused when the page is hidden.
+
+### 9.3 Integration
+
+- The artwork stays in the background and occupies negative space. The composition is spontaneous: doodles emerge from different edges and areas of the page at different sizes, never as a uniform set of equal pieces. Generous negative space is preserved.
+- It never competes with content, never interferes with navigation, scrolling or interaction, and never reduces readability. It is hidden from assistive technology and ignores the pointer.
+- It works naturally in both themes and at all viewport sizes; on small screens it recedes further.
+- The doodles may vary between pages within one cohesive direction. The artwork is kept separate from content and navigation so it can evolve independently.
+
+The current set of doodles is documented in `docs/design.md`.
 
 ## 10. Home page
 
@@ -222,10 +234,10 @@ The current small-screen layout moves the navigation into a row beneath the name
 ## 19. Out of scope (current version)
 
 - Additional primary pages or sections.
-- Decorative or animated backgrounds beyond the static artwork.
+- Background effects beyond the computational doodles in §9.
 - Particle effects, 3D, custom cursors, or complex or flashy page transitions.
 - Card-heavy layouts, elaborate timelines, gradients or glow effects.
-- Generative or interactive artwork, artwork animation, per-entry visual identities, project demos, and project detail views.
+- Interactive artwork, per-entry visual identities, project demos, and project detail views.
 
 Future possibilities are listed in `docs/design.md` → *Future directions*. They are exploratory, not requirements.
 
@@ -247,7 +259,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. The background artwork appears on every page in both themes, stays in negative space, and doesn't obstruct content or interaction.
+8. The background doodles appear on every page in both themes. They animate subtly from their underlying data (a still frame under reduced motion), stay in negative space, and don't obstruct content or interaction.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.

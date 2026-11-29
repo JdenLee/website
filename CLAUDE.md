@@ -19,7 +19,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
 | `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
 | `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
-| `art.js` | Background artwork generator (`window.Art.show(page)`). Purely decorative, seeded, outputs SVG. |
+| `art.js` | Animated background doodles on a canvas (`window.Art.show(page)`). Purely decorative. |
 | `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
@@ -33,7 +33,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
 - **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
 - **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
-- **Artwork**: one scene per page, drawn lazily and cached, cross-faded. It sits in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It must stay in negative space (right edge + bottom-left corner), stay faint, and never obstruct content. Every scene is a recognisable potted houseplant fused with recognisable data/ML imagery (charts, neural nets, matrices) — **no text or numbers in the artwork**, no random shapes. Colour comes from `--art`, `--art-accent`, `--art-opacity`.
+- **Artwork** (`art.js`): animated "computational doodles" on one `<canvas>` in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). Each doodle is a recognisable plant *made of* a recognisable data/ML structure (line-graph pothos, bar-chart cactus, scatter dandelion, loss-curve willow, violin-plot lavender, recursive fern, heatmap monstera, decision-tree bonsai). Rules: hand-drawn and imperfect, not polished; **no text or numbers**; motion only from the underlying data/function changing (never sway/rotate/scale whole plants); slow, non-looping; ≤30fps; a still frame under `prefers-reduced-motion`; stays in negative space and never obstructs content. Scenes per page live in `SCENES`; colours come from `--art`, `--art-accent`, `--art-opacity`.
 
 ## Conventions
 
