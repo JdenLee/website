@@ -74,11 +74,11 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - **IBM Plex Sans** (primary): the name, page headings, navigation, organisation and project names, body text and general content.
 - **IBM Plex Mono** (selective): dates, entry numbers, metadata, secondary labels, and the computational and mathematical elements of the artwork.
 - The typography should feel modern, refined, slightly technical and distinctive, without resembling a terminal or code editor.
-- Avoid excessively bold type. Hierarchy comes from size, weight (light to medium), spacing and contrast.
+- Text is slightly heavier than the regular weight for presence, but never heavy or bold. Hierarchy comes from size, weight, spacing and contrast.
 
 ## 8. Themes
 
-- Dark and light themes, both fully functional. Dark is the default.
+- Dark and light themes, both fully functional. Dark is the default and uses the original charcoal background (`#161616`).
 - Both are designed intentionally and are not inversions of each other. Each is neutral and understated: no neon, gradients, glows or futuristic effects.
 - Both share the same layout, typography, hierarchy, spacing, behaviour and page structure.
 - A visible, keyboard-accessible theme switch is available on every page. Switching:
@@ -90,7 +90,7 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 9. Background artwork — computational naturalism
 
-A subtle artistic background throughout the site. It shows delicate plants, leaves, stems, branches and other natural forms built from the visual language of computer science, data science, statistics and machine learning. Examples of that language include ASCII art, mathematical notation, neural networks, data points, distributions, matrices, computational graphs and algorithms.
+A subtle artistic background throughout the site. It shows delicate plants, leaves, stems, branches and other natural forms built from the visual language of computer science, data science, statistics and machine learning. Examples of that language include neural networks, data points, distributions, charts, matrices and computational graphs.
 
 Requirements:
 
@@ -101,6 +101,9 @@ Requirements:
 - **Tone.** Restrained and sophisticated: not futuristic, cyberpunk, gamified or a "hacker" interface.
 - **Per-page variation.** It may vary between pages, but every page belongs to one cohesive artistic direction.
 - **Separation.** It is purely decorative and kept separate from content and navigation, so it can evolve independently.
+- **Houseplants.** The plants are recognisable potted houseplants.
+- **Recognisable data / ML elements.** The computational elements are recognisable data-science and machine-learning visuals (charts, curves, scatter plots, neural networks, matrices), not random shapes.
+- **No text.** The artwork contains no text, numbers or glyphs.
 
 The current interpretation, with one specimen per page, is documented in `docs/design.md`.
 

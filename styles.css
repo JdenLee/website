@@ -13,17 +13,17 @@
   --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
-/* Dark — night ink: deep green-black, pale lichen artwork. */
+/* Dark — charcoal (#161616), pale sage artwork. */
 [data-theme="dark"] {
-  --bg: #121513;
-  --text: #e3e5df;
-  --text-2: #b8bdb4;
-  --muted: #878e85;
-  --rule: #262b27;
-  --focus: #e3e5df;
-  --art: #a4b39f;
+  --bg: #161616;
+  --text: #e8e8e6;
+  --text-2: #c2c2be;
+  --muted: #8e8e8a;
+  --rule: #2c2c2c;
+  --focus: #e8e8e6;
+  --art: #a9b8a3;
   --art-accent: #cdd9a8;
-  --art-opacity: 0.48;
+  --art-opacity: 0.55;
   color-scheme: dark;
 }
 
@@ -37,7 +37,7 @@
   --focus: #1d201c;
   --art: #47533f;
   --art-accent: #9a5a2e;
-  --art-opacity: 0.5;
+  --art-opacity: 0.6;
   color-scheme: light;
 }
 
@@ -57,7 +57,7 @@ body {
   color: var(--text);
   font-family: var(--sans);
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 450;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
@@ -72,7 +72,7 @@ a {
 a:hover { text-decoration-color: currentColor; }
 
 h1, h2, p, ul, ol, dl, dd { margin: 0; }
-h1, h2 { font-weight: 400; }
+h1, h2 { font-weight: 450; }
 
 button {
   font: inherit;
@@ -116,7 +116,7 @@ button {
 
 .name-toggle {
   font-size: 1.4rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -232,7 +232,7 @@ button {
 
 .page-title {
   font-size: 1.75rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
@@ -254,7 +254,7 @@ button {
 .label {
   font-family: var(--mono);
   font-size: 0.72rem;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--muted);
   margin-bottom: 0.45rem;
@@ -286,7 +286,7 @@ button {
    ========================================================================= */
 .profile-name {
   font-size: 2.1rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
@@ -327,7 +327,7 @@ button {
 }
 
 .row-main { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-.row-title { font-weight: 500; font-size: 1.02rem; }
+.row-title { font-weight: 550; font-size: 1.02rem; }
 .row-sub { color: var(--muted); font-size: 0.92rem; }
 
 .row-meta {
@@ -380,7 +380,7 @@ button {
 
 .detail-title {
   font-size: 1.75rem;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.25;
   outline: none;
@@ -416,7 +416,7 @@ button {
   align-items: baseline;
 }
 
-.project-title { font-size: 1.02rem; font-weight: 500; }
+.project-title { font-size: 1.02rem; font-weight: 550; }
 
 .project-date {
   font-family: var(--mono);
@@ -481,7 +481,7 @@ button {
   position: absolute;
   fill: none;
   stroke: currentColor;
-  stroke-width: 0.5;
+  stroke-width: 0.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -497,19 +497,16 @@ button {
   width: var(--nav-width);
 }
 
-.art text,
-.art .glyphs {
-  fill: currentColor;
-  stroke: none;
-  font-family: var(--mono);
-}
-.art .dots { stroke-linecap: round; }
-.art .f { opacity: 0.55; }
-.art .d { stroke-dasharray: 1.2 2.4; }
-.art .a { color: var(--art-accent); stroke: var(--art-accent); }
-.art text.a { fill: var(--art-accent); }
-.art .n { fill: var(--bg); }
-.art .glyphs { opacity: 0.85; }
+.art .f { opacity: 0.5; }
+.art .d { stroke-dasharray: 2 3; }
+.art .accent { stroke: var(--art-accent); }
+.art .leaf { fill: currentColor; fill-opacity: 0.08; }
+.art .pot { fill: currentColor; fill-opacity: 0.05; }
+.art .bar { fill: currentColor; fill-opacity: 0.22; stroke: none; }
+.art .cell { fill: var(--art-accent); stroke: none; }
+.art .hole { fill: var(--bg); }
+.art .dot { fill: currentColor; stroke: none; }
+.art .node { fill: var(--bg); stroke: var(--art-accent); }
 
 /* =========================================================================
    Medium screens: drop the symmetric right reservation

@@ -1,6 +1,6 @@
 # Personal website
 
-Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against a faint generative background of "computational naturalism": botanical specimens built from histograms, decision trees, iterated function systems and network diagrams.
+Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against a faint background of potted houseplants fused with data-science imagery: a Monstera on a y-axis moss pole, a pothos growing as a training curve, a snake plant histogram, a Pilea neural network.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies.
 

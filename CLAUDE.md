@@ -32,12 +32,12 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - **Reserved nav column**: `--nav-width` is always reserved (and mirrored on the right above 1100px) so content is centred and never moves when the nav toggles. Below 720px the nav becomes a horizontal row in the header band.
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
 - **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
-- **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default; no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
-- **Artwork**: one scene per page, drawn lazily and cached, cross-faded. It sits in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It must stay in negative space (right edge + bottom-left corner), stay faint, and never obstruct content. Colour comes from `--art`, `--art-accent`, `--art-opacity`.
+- **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
+- **Artwork**: one scene per page, drawn lazily and cached, cross-faded. It sits in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It must stay in negative space (right edge + bottom-left corner), stay faint, and never obstruct content. Every scene is a recognisable potted houseplant fused with recognisable data/ML imagery (charts, neural nets, matrices) — **no text or numbers in the artwork**, no random shapes. Colour comes from `--art`, `--art-accent`, `--art-opacity`.
 
 ## Conventions
 
-- Typography: IBM Plex Sans for names, headings, nav, body. IBM Plex Mono only for dates, indices, metadata, small labels and the artwork. Weights 300–500; avoid bold.
+- Typography: IBM Plex Sans (variable, body weight 450) for names, headings, nav, body. IBM Plex Mono only for dates, indices, metadata and small labels. Avoid bold.
 - Separators are 1px hairlines in `--rule`. No cards, shadows, heavy borders, gradients or icons.
 - Motion is subtle (≤ 0.7s fades, small translations) and disabled under `prefers-reduced-motion`.
 - Match existing code style: ES5-style IIFEs, `var`, string-built HTML with `esc()` for all content.
