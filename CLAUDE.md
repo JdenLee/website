@@ -10,7 +10,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - Fonts: IBM Plex Sans + IBM Plex Mono from Google Fonts (`index.html`).
 - Run locally: open `index.html` directly in a browser, or serve the folder with any static server (e.g. `python3 -m http.server`).
 - Deploy: push to `main`; Vercel serves the repo root as-is (no config file).
-- There are no tests or linters. Verify changes by rendering the site (all four pages, both themes, desktop ~1440px, ~1024px and phone ~390px widths).
+- There are no tests or linters. Verify by rendering the site at ~1440, ~1024 and ~390px widths: all four scenes in both themes, transitions between pages (incl. rapid redirects and theme switches mid-transition), reduced motion, and foreground readability. `node --check *.js` catches syntax errors.
 
 ## Files
 
@@ -19,7 +19,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
 | `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
 | `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
-| `art.js` | Animated computational Alpine landscape on a canvas (`window.Art.show(page)`). Purely decorative. |
+| `art.js` | Continuous computational landscapes (four scenes + morphing transitions) on a canvas (`window.Art.show(page)`). Purely decorative. |
 | `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
@@ -33,7 +33,13 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
 - **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
 - **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
-- **Artwork** (`art.js`): an animated **computational Alpine landscape** on one full-viewport `<canvas>` in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It is a memory of a Swiss Alpine valley (from the owner's photo, not in the repo) built only from data-viz marks: line-graph ridges with data points, elevation-bar rock, contour lines, scatter forest, Gaussian-mixture clouds, rug-plot meadow, sparse ASCII snow (dark theme only), and a tiny figure. Rules: one consistent mark vocabulary; hand-made and imperfect, never polished or "AI-generated"-looking; faded Alpine palette; the silhouette is fixed (hand-placed `LAND` control points) and only the data animates (slow, non-looping); ~24fps; a still frame under `prefers-reduced-motion`; no visible edges; thinned behind the text column. Colours and weights come from `--land-*`, `--land-weight`, `--land-mask`, `--art-opacity`. Tuning guide: `docs/design.md`.
+- **Background** (`art.js`): **continuous computational landscapes**, one canvas in `.art` (`aria-hidden`, `pointer-events: none`). Each page is a place built only from data-viz marks:
+  - Home: Swiss Alpine valley (owner's photo)
+  - Experiences: Bruges canal
+  - Projects: Crater Lake
+  - Contact: Matterhorn and Zermatt
+
+  Scenes compile into shared pools (lines resampled to `M` vertices, points, bars, glyphs), padded and sorted so element *i* maps across all scenes. `Art.show(page)` morphs any scene into any other through a flow field with a positional sweep, and snapshots mid-transition state on redirects. Ambient motion animates data only. ~30/24fps, paused when hidden; reduced motion gives still scenes with instant switching. Colours live in `PALETTE` (both themes per element); visibility comes from `--art-opacity`, plus `--land-mask` for the text-column fade. Keep: recognisable places, rich but calm detail, faded distinguishable colours, readable foreground, no text-like annotations. The details and tuning table are in `docs/design.md`.
 
 ## Conventions
 

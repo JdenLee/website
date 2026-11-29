@@ -34,58 +34,71 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 - Page changes: 0.35s fade with a 4px rise. Artwork scenes cross-fade over 0.7s. Theme changes ease colours over 0.4s.
 - All motion is removed under `prefers-reduced-motion`.
 
-## Background artwork — computational Alpine landscape
+## Background artwork — continuous computational landscapes
 
-**Concept.** A personal memory, standing on a meadow above a Swiss Alpine valley, reconstructed through the visual language of a data notebook. The computational marks *are* the landscape; there is no conventional illustration underneath. It should feel handcrafted, curious and slightly imperfect, never like a polished generated wallpaper.
+**Concept.** Four personal places, one per page, reconstructed through the visual language of a data notebook, with one continuous computational environment that *reorganises itself* from place to place as you navigate. There is no illustration underneath: ridges are line graphs, facades are bars and matrices, water is signals, and so on.
 
-**Reference.** The composition comes from the owner's photograph in the Alps: overlapping ranges, a dramatic valley, rocky slopes, distant snow, open sky with clouds, a foreground meadow and a small figure looking out. The photo itself is *not* in the repo and is not traced or filtered. The silhouettes are hand-placed control points (`LAND` in `art.js`) describing the scene from memory and description. If the photo is added later, adjust those control points to match its ridgelines.
+| Page | Place | Built from |
+| --- | --- | --- |
+| Home | Swiss Alpine valley (the owner's photograph) | Rocky line-graph walls into a V; strata lines; stone scatter; hanging elevation bars; dashed contours; snow points and ASCII; a dashed-signal waterfall; teal river signal; tree-bar forests; rug-plot meadow; tiny figure; Gaussian-mixture clouds |
+| Experiences | Bruges canal | Row of houses with stepped, plain and bell gables (piecewise outlines with point markers); windows as a sparse matrix of bars, some lit; the belfry (three tiers, pinnacles, spire); distant lavender skyline and spires; stone bridge with arches mirrored into circles; two boats (curve plus data points); the street mirrored into broken horizontal water signals; resampled water points |
+| Projects | Crater Lake | Jagged caldera rim (Mt Scott hump) with irregular cliff bars to the water and contours; perspective lake signals (deep blue → teal) and a sparse point matrix; mirrored rim; Wizard Island as layered histograms, contour rings and a crater; the Phantom Ship; forested near rims with snags |
+| Contact | Matterhorn above Zermatt | Hand-placed silhouette (hooked summit, Hörnli shoulder, sheer north face, Zmutt shoulder); zig-zag triangle mesh; Hörnli edge with hatching; dashed rock bands; snow on ledges plus ASCII; banner cloud of points; chalets with wide-eaved roofs and warm lights; church tower; forests; meadow |
 
-### Composition
+The reference photograph and the concept image are **not in the repo**. Silhouettes are hand-placed control points (in each scene function in `art.js`), so they can be refined against the references later.
 
-| Layer | Computational construction |
-| --- | --- |
-| Sky | Clouds are mixture-of-Gaussians density curves over a short dashed baseline, filled with samples drawn under the curve |
-| Far range | A faded line graph with sparse hollow data markers; snow is a sprinkle of marks under the ridge (ASCII `. : ' * ^` in dark, fine points in light) |
-| Valley walls | Two steep line-graph ridges meeting in a V behind the content column; rocky slopes are elevation bars hanging from the ridge; dashed contour lines below |
-| Near hills | Nested dashed contours plus a scatter of points (forest) |
-| Meadow | A plotted curve with a rug of short vertical bars (grass) and a few ivory points |
-| Figure | A tiny person on the right-hand knoll, facing the valley, made of a few strokes and a dot |
+### One system, four states
 
-The valley sits behind the reading column (low terrain = calm behind text); the high walls rise into the left and right margins. Each layer erases what is behind it (depth), all ridges run past the viewport edges, and a soft horizontal mask thins everything behind the content column. The result has no edges or rectangle.
+Every scene is written with one small vocabulary (`Builder` in `art.js`) and compiles into four **pools**: `lines` (chunked and resampled to `M` vertices), `points`, `bars` and `glyphs`. Pools are padded to the same size with invisible clones of real elements, then sorted by x. Element *i* of any scene therefore corresponds to element *i* of every other scene, so **any page transforms directly into any other**. There is no chain of hard-coded pairs.
 
-### Visual rules
+**Transition.**
+- Every element interpolates from where it is now to its destination. It starts after a delay that sweeps across the screen (left→right when moving forward in the nav, right→left when moving back) plus a small depth offset.
+- Lines peel vertex by vertex.
+- In flight, elements are carried by a smooth vector field with a sweep drift, so the scene loosens into a flowing field of data and re-settles as the new place.
+- Colour travels with the geometry. Total time is about 2.3s; the foreground never waits for it.
 
-- **One mark vocabulary:** line graphs with data points, bars, contours, scatter points, density curves, and sparse ASCII used only for snow. Nothing outside it, which keeps the design consistent.
-- **Deliberate irregularity:** uneven vertex spacing, rocky noise, stray points, incomplete dashes. There are no labels or annotations.
-- **Faded Alpine palette** (`--land-*` tokens): dusty lavender sky, dusty-blue far range, slate walls, muted greens, warm ivory snow (cool blue-grey on paper).
-- **Themes:**
-  - *Dark* feels like a notebook or terminal: ASCII snow, full-weight lines.
-  - *Light* feels like pencil on paper: point snow, thinner lines with a faint second pencil pass, darker figure.
+**Redirects.** Navigating mid-transition snapshots the current in-between state as the new source and starts again from there, with no snap-back. History navigation goes through the same path.
 
-### Animation — animate the data
+**Themes.** Each element carries both themes' RGB values, so a theme switch (even mid-transition) changes colour only.
 
-- **What moves:** ridge vertices fluctuate by about a pixel, elevation bars and grass change height, contour levels drift, cloud mixtures shift their means, widths and weights, and snow marks slowly appear and disappear.
-- **What stays fixed:** the silhouette never changes and nothing translates, rotates or scales.
-- **Pacing:** signals are slow sines with incommensurate frequencies, and each visit starts at a random moment, so there are no visible loops or resets.
+**Occlusion and readability.**
+- Scenes are built front-to-back. Nearer ridges are registered as occluders, so hidden lines and points are never emitted.
+- Two soft `destination-out` masks thin the art behind the reading column (`--land-mask`) and around the nav.
+- There is no panel and no hard edge.
 
-### Rendering & performance
+### Ambient motion — animate the data
 
-One full-viewport `<canvas>` in `.art` (`aria-hidden`, `pointer-events: none`), drawn with the 2D API. No libraries.
+Per-element `amb` types:
+1. **Jitter:** ridge, contour and bar values move by about a pixel.
+2. **Water:** reflections and signals resample.
+3. **Twinkle:** lights, snow and flowers.
+4. **Drift:** boats, moving as a group.
+5. **Sway:** clouds.
 
-- **Rebuilds:** geometry is rebuilt on resize.
-- **Frame rate:** frames render at about 24fps, and `requestAnimationFrame` stops when the tab is hidden.
-- **Reduced motion:** `prefers-reduced-motion` renders a single still frame.
-- **Theme changes** re-read the CSS tokens.
-- **Cost:** a few thousand primitives per frame. The page holds 60fps in headless Chromium.
+Signals are slow incommensurate sines, and each visit starts at a random time, so nothing loops visibly. Shapes stay structurally fixed.
+
+### Palette
+
+`PALETTE` in `art.js` defines faded natural tones per theme: dusty blue and slate for distance and water, ivory for snow and stone edges, sage and moss for vegetation, muted gold and rust for Bruges, lavender for haze. *Dark* reads like charcoal notebook art. *Light* reads like pencil and wash on paper: cool blue-grey snow, warmer inks. Overall strength is set by `--art-opacity` (lower on narrow screens).
+
+### Performance & accessibility
+
+- One canvas, about 2–3k primitives per frame. Same-style draws are batched into single paths.
+- Rendering runs at about 30fps in transit and 24fps ambient, and pauses when the tab is hidden. The page holds 55–61fps in headless Chromium during transitions.
+- Scenes are rebuilt only on resize; density scales with viewport width.
+- `prefers-reduced-motion`: no ambient motion, and pages switch instantly to the new still scene.
+- The art is `aria-hidden` and `pointer-events: none`.
 
 ### Tuning
 
-| To change | Edit |
+| To change | Edit (`art.js` unless noted) |
 | --- | --- |
-| Shape of the scene | `LAND` control points, `CLOUDS`, `FIGURE_X` in `art.js` |
-| Marks / density | `render()` arguments (alpha, contour levels, marker frequency, scatter counts) and the draw functions |
-| Motion amount / speed | `wob()` (vertex wobble), the `sin(t * …)` terms in `contours`, `cloud`, `snow` |
-| Colours, line weight, overall opacity, text-column thinning | `--land-*`, `--land-weight`, `--land-mask`, `--art-opacity` in `styles.css` |
+| A place's shape or detail | its scene function (`home`, `bruges`, `crater`, `matterhorn`) |
+| Add a place | write a scene function, add it to `SCENES`, `SEEDS` and `ORDER`, and add the page |
+| Transition feel | `DUR` (per-element travel), `SPREAD` (sweep), `flow()` (field) and the amplitudes in `geomPoint` calls |
+| Ambient motion | `ambient()` |
+| Colours | `PALETTE` |
+| Overall visibility / text-column thinning | `--art-opacity`, `--land-mask` in `styles.css` |
 
 ## Decisions
 
@@ -96,16 +109,17 @@ One full-viewport `<canvas>` in `.art` (`aria-hidden`, `pointer-events: none`), 
 - **Experience detail replaces the list in place** (`#experiences/<id>`) rather than opening a modal: it feels like turning a page in the same archive, is linkable, and keeps the back button meaningful.
 - **Projects kept as a full list** (not click-through) in this version. They share the index/hairline styling with Experiences; a structural redesign is a future option.
 - **Procedural canvas, not an image or SVG.** Continuous data-driven animation is simplest to draw per frame; the landscape is resolution-independent and theme-aware via CSS tokens, and stays independent of content.
-- **Hand-placed control points + noise, not random terrain or image tracing.** Keeps the recognisable shape of the remembered place while the noise supplies rock and irregularity.
+- **Hand-placed control points + noise, not random terrain or image tracing.** Keeps each place recognisable while noise supplies rock and irregularity.
+- **Shared primitive pools, not per-scene animations.** Equal-size, spatially sorted pools make every pair of scenes morphable and interruptible with one code path; padding with invisible clones lets structures emerge from or merge into existing ones.
 - **No theme persistence.** Still an open decision in `SPEC.md`.
 
 ## Future directions (not implemented)
 
 Exploratory only — none of these are requirements.
 
-- Refine the ridgelines against the reference photograph.
-- Time-of-day palettes, or weather (cloud density) as a slowly varying parameter.
-- Gentle interactivity (e.g. the cursor perturbing nearby data points).
-- More expressive page transitions; per-page camera framing of the same landscape.
-- Projects detail views and interactive demos.
+- Refine silhouettes against the original photograph and the concept reference.
+- WebGL rendering for denser point clouds on capable devices.
+- Smarter correspondence (e.g. optimal-transport matching) so specific structures map more deliberately (peaks → gables).
+- Gentle interactivity (the cursor perturbing nearby data).
+- More places; time-of-day palettes.
 - Remembered theme preference; a dedicated mobile navigation design.

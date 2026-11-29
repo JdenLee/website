@@ -1,6 +1,6 @@
 # Personal website
 
-Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set inside a faint, slowly evolving computational Alpine landscape: mountains drawn as line graphs and elevation bars, contour-line hills, Gaussian-mixture clouds and a small figure on the meadow.
+Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set inside one continuous computational landscape that transforms between four places as you navigate (a Swiss Alpine valley, the canals of Bruges, Crater Lake and the Matterhorn above Zermatt), drawn entirely with data-visualisation marks.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies.
 
@@ -40,7 +40,7 @@ Bracketed values (`[Full Name]`) and the sample experiences/projects are placeho
 index.html      page shell (name, nav, theme switch, empty sections)
 content.js      all site content
 app.js          rendering, routing, nav toggle, theme switch
-art.js          animated Alpine landscape background (decorative, canvas)
+art.js          continuous landscape background + transitions (decorative, canvas)
 styles.css      design tokens, layout, typography
 SPEC.md         specification — source of truth for behaviour and design
 CLAUDE.md       context for Claude Code sessions

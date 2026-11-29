@@ -2,7 +2,7 @@
 
 This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the animated computational Alpine landscape background.
+**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the continuous computational landscapes background.
 
 ## 1. Overview
 
@@ -88,39 +88,51 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
-## 9. Background artwork — computational Alpine landscape
+## 9. Background — continuous computational landscapes
 
-The background is a computational interpretation of a Swiss Alpine landscape, based on a personal photograph of the owner standing above an Alpine valley. It should feel like that memory reconstructed through mathematics, data, algorithms and creative coding.
+The whole site sits inside one continuous computational environment. Each page is a different place and personal memory, and navigating transforms one place into the next. The foreground stays simple and professional; the background is where the artistic experimentation happens.
 
-### 9.1 Look
+### 9.1 Shared identity
 
-- **Built from computation.** The landscape is constructed from data-visualisation and mathematical marks (line graphs and data points, elevation bars, contour lines, scatter points, density curves, sparse ASCII). It is not a conventional illustration with symbols on top, and not an ASCII filter of the photo.
-- **Recognisable scene.** It captures the reference photo's composition and atmosphere: overlapping ranges, a dramatic valley, rocky slopes, distant snow, open sky and clouds, a foreground meadow, and a small figure overlooking the scene. It does not need to be photographically exact, and is not purely random terrain.
-- **Consistent design.** It uses one restrained mark vocabulary across all layers. It must not look like a polished, AI-generated illustration or a futuristic tech wallpaper.
-- **Character.** Handcrafted, slightly imperfect and personal: irregular spacing, asymmetry, incomplete lines, stray points. It rewards a close look but stays restrained from a distance, and is never overwhelming.
-- **Palette.** A faded, natural Alpine palette (muted greens, dusty blues, soft lavender, warm ivory) that is never saturated.
+- **Built from computation.** Every place is built from computational structures: line graphs and data points, scatter, bars, histograms, distributions, contours, meshes, signals, matrices, dashed paths, sparse ASCII. They are used *purposefully* (ridges as line graphs, facades as bars and matrices, water as signals and mirrored data), never as random symbols sprinkled on top.
+- **Detailed but calm.** Intricate enough to reward close looking: recognisable features, secondary structures, textures, reflections, density variation. The composition stays calm and the presentation understated.
+- **Handcrafted feel.** Irregular linework, uneven sampling, stray points and asymmetry. Avoid simplified silhouettes, sine-wave mountains, mechanical uniformity, a polished AI-generated look, cyberpunk or dashboard aesthetics, neon and glow.
+- **Colour.** Faded natural colours that stay clearly distinguishable (sage, dusty blue, lavender, ivory, muted gold, slate, moss, desaturated teal), with each place having its own character. The art must not be so faint that detail and colour disappear. Readability comes from composition, selective fading and negative space, not from fading the whole artwork.
 
-### 9.2 Integration
+### 9.2 Places
 
-- The landscape is part of the page environment, not a rectangle behind it. Layers extend past the edges and fade into the background, with no visible boundaries or containers.
-- It uses negative space; foreground content stays clearly readable, and the art recedes behind the reading column.
-- It is the same landscape on every page, works at all viewport sizes, and never interferes with navigation, scrolling or interaction. It is hidden from assistive technology and ignores the pointer.
-- It is kept independent of content and functionality so it can keep evolving.
+- **Home: Swiss Alpine valley.** Based on the owner's photograph. Jagged, overlapping ranges; rocky, layered slopes; snow; a deep central valley; contours; distribution clouds; meadow; a small figure. It is as rich and colourful as the other scenes.
+- **Experiences: Bruges canal.** Recognisably Bruges, not a generic skyline:
+  - narrow medieval houses with stepped and bell gables, detailed windows, the belfry;
+  - a stone bridge, boats, distant spires;
+  - canal reflections as a highlight.
 
-### 9.3 Animation
+  Opening or closing an experience does not reset the scene.
+- **Projects: Crater Lake.** The volcanic caldera, sheer walls, an expansive calm deep-blue lake, Wizard Island, reflections and forested rims. It must not read as a generic mountain lake.
+- **Contact: the Matterhorn above Zermatt.** An immediately recognisable Matterhorn silhouette (not a generic triangle) with detailed faces, ridges and snow. Below it, the small-scale village: chalets, a church tower, warm lights, meadow.
 
-- Subtle, continuous motion that animates the data, not the illustration. Examples: ridge values fluctuating, bars changing height, contours drifting, cloud distributions changing shape, marks occasionally appearing or disappearing.
-- The mountains keep their recognisable structure and never morph into a different landscape.
-- The motion is slow, restrained, organic and slightly unpredictable, with no obvious resets, rapid movement, flashing, excess particles or dramatic effects. Not everything moves. It is barely noticeable while reading but interesting when observed.
-- When the visitor prefers reduced motion, the artwork is a still image. Performance overhead is minimal: frame rate capped and animation paused when the page is hidden.
+### 9.3 Transitions
 
-### 9.4 Themes
+- **Same material.** The four places are states of one system. On navigation the current scene computationally reorganises into the destination: it loosens into a flowing field of data and reconstructs as the new geometry. The background never blanks or restarts. Crossfades and image switching are not the mechanism.
+- **Any pair.** Any page transitions directly to any other (all 12 directions), with no intermediate scenes.
+- **Redirects.** Navigating mid-transition redirects smoothly from the current in-between state, without snapping, flashing or accumulating work. Browser back and forward behave the same way.
+- **Feel.** Movement propagates through the composition (sweep, depth, vertex by vertex) with momentum and resolution. The navigation, name, theme toggle and content stay stable, and transitions never block or delay content.
+- **Avoid:** explosive particles, generic dissolves, glitches, zooms, flashing, long loading-like sequences.
 
-- **Dark:** atmospheric and quiet, like computational art on a dark notebook or terminal.
-- **Light:** like delicate mathematical sketches on paper.
-- **Shared identity:** both have the same artistic identity, and neither is a colour inversion of the other.
+### 9.4 Ambient
 
-The current construction and tuning guide are documented in `docs/design.md`.
+Once settled, animate the data, not the illustration: ridge values, water signals and reflections, boat positions, lights and snow, cloud distributions. The motion is slow, temporally coherent and non-looping, and the scenery stays structurally stable. It is barely noticeable while reading. Not everything moves.
+
+### 9.5 Integration, themes and accessibility
+
+- The landscape fills the whole viewport with no container or edges, and blends into the page background.
+- **Themes:** dark is faded computational art on a charcoal canvas; light is scientific sketches on paper. Both keep meaningful colour and visibility, and neither is an inversion of the other. Switching themes, even mid-transition, preserves the scene and its animation state.
+- **Interaction:** the art never intercepts pointer input or affects scrolling, and adds no layout shift.
+- **Responsiveness:** smaller screens get adapted density and composition, not removed artistry.
+- **Reduced motion:** a still scene per page with instant switching.
+- **Performance:** frame rate capped, paused when hidden, no accumulated work.
+
+Construction details and the tuning guide live in `docs/design.md`.
 
 ## 10. Home page
 
@@ -237,7 +249,7 @@ The current small-screen layout moves the navigation into a row beneath the name
 ## 19. Out of scope (current version)
 
 - Additional primary pages or sections.
-- Background effects beyond the landscape in §9.
+- Background effects beyond the landscapes in §9.
 - Particle effects, 3D, custom cursors, or complex or flashy page transitions.
 - Card-heavy layouts, elaborate timelines, gradients or glow effects.
 - Interactive artwork, per-entry visual identities, project demos, and project detail views.
@@ -262,7 +274,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. The computational Alpine landscape appears on every page in both themes, blends into the page without visible edges, animates subtly from its underlying data (a still frame under reduced motion), and doesn't obstruct content or interaction.
+8. Each page shows its place (Alps, Bruges, Crater Lake, Matterhorn) in both themes, with visible colour and detail and readable foreground. Any page-to-page navigation transforms the current scene into the destination continuously, redirects are handled mid-transition, ambient motion animates the data, and reduced motion gets still scenes.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.
