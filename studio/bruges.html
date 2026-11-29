@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bruges study</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <style>
+    :root { --bg: #161616; --ink: #a8a8a2; }
+    [data-theme="light"] { --bg: #f4f2ec; --ink: #5f625b; }
+    html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .bar { position: fixed; left: 16px; bottom: 14px; display: flex; gap: 14px; font: 12px "IBM Plex Mono", monospace; color: var(--ink); z-index: 2; }
+    .bar button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .credit { position: fixed; right: 16px; bottom: 14px; font: 11px "IBM Plex Mono", monospace; color: var(--ink); opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="bar">
+    <span>Bruges — Rozenhoedkaai (study)</span>
+    <button id="theme">light</button>
+    <button id="ref">show reference</button>
+    <button id="motion">pause</button>
+  </div>
+  <div class="credit">traced from a photo by Ank Kumar, CC BY-SA 4.0</div>
+
+  <script src="bruges.js"></script>
+  <script>
+    (function () {
+      var root = document.documentElement, canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+      var scene = Bruges.build(), photo = new Image(), showRef = false, playing = true, theme = 'dark', W, H, dpr, fit;
+      photo.src = '../docs/references/bruges-rozenhoedkaai.jpg';
+
+      // Fit the photo-space scene: waterline at ~70% of the height, centred.
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        var s = Math.min(W / Bruges.REF_W, (H * 0.7) / (Bruges.YW - 10));
+        fit = { s: s, ox: (W - Bruges.REF_W * s) / 2, oy: H * 0.7 - Bruges.YW * s };
+      }
+
+      function frame(ms) {
+        var t = ms / 1000;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        if (showRef && photo.complete) {
+          ctx.globalAlpha = 0.28;
+          ctx.drawImage(photo, fit.ox, fit.oy, Bruges.REF_W * fit.s, 853 * fit.s);
+          ctx.globalAlpha = 1;
+        }
+        Bruges.draw(ctx, scene, fit, t, theme);
+        // soften the left/right edges of the composition into the background
+        ctx.globalCompositeOperation = 'destination-out';
+        var e = 70, L = fit.ox, R = fit.ox + Bruges.REF_W * fit.s;
+        var gl = ctx.createLinearGradient(L, 0, L + e, 0);
+        gl.addColorStop(0, 'rgba(0,0,0,1)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gl; ctx.fillRect(0, 0, L + e, H);
+        var gr = ctx.createLinearGradient(R - e, 0, R, 0);
+        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = gr; ctx.fillRect(R - e, 0, W - R + e, H);
+        ctx.globalCompositeOperation = 'source-over';
+        if (playing) requestAnimationFrame(frame);
+      }
+
+      document.getElementById('theme').onclick = function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+        this.textContent = theme === 'dark' ? 'light' : 'dark';
+        if (!playing) frame(performance.now());
+      };
+      document.getElementById('ref').onclick = function () {
+        showRef = !showRef;
+        this.textContent = showRef ? 'hide reference' : 'show reference';
+        if (!playing) frame(performance.now());
+      };
+      document.getElementById('motion').onclick = function () {
+        playing = !playing;
+        this.textContent = playing ? 'pause' : 'play';
+        if (playing) requestAnimationFrame(frame);
+      };
+      addEventListener('resize', function () { resize(); if (!playing) frame(performance.now()); });
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

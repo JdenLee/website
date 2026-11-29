@@ -34,6 +34,27 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 - Page changes: 0.35s fade with a 4px rise. Artwork scenes cross-fade over 0.7s. Theme changes ease colours over 0.4s.
 - All motion is removed under `prefers-reduced-motion`.
 
+## Scene studio — traced, artwork-first scenes (in progress)
+
+Procedurally composed scenes read as "mathematical primitives arranged into approximate landscapes". Each scene is therefore being rebuilt from a real photograph:
+
+- **Geometry is traced, not generated.** It lives in the scene file in the photo's pixel space, so the trace can be checked by overlaying the photo ("show reference" on the study page).
+- **Computation is the medium, not the composer.**
+  - Traced outlines are drawn as line graphs with vertex markers.
+  - Windows are matrix cells; a few are lit.
+  - Materials get sparse procedural texture clipped to the traced shapes: brick-course dashes, roof-tile dot rows, timber studs, dotted stone courses.
+  - Reflections are the traced outlines resampled every few pixels and mirrored as short vertical streaks, rippled over time.
+  - Water is horizontal signals of varied length and strength.
+  - Secondary details such as the bare tree's recursive branching are procedural.
+- **Restraint.** Moderate detail, faded per-theme palette, no glow or fill-heavy rendering.
+
+| Scene | Study | Reference | Status |
+| --- | --- | --- | --- |
+| Bruges (Rozenhoedkaai) | `studio/bruges.html`, `studio/bruges.js` | `docs/references/bruges-rozenhoedkaai.jpg` — photo by Ank Kumar (Infosys Limited), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rozenhoedkaai_(canal)_and_Belfry_of_Bruges,_Bruges,_Belgium_(Ank_Kumar,_Infosys_Limited)_05.jpg), CC BY-SA 4.0 | Awaiting approval |
+| Alpine valley, Crater Lake, Matterhorn | still the older `art.js` scenes | to be chosen | Not started (waiting on Bruges) |
+
+Once a study is approved, its primitives (lines, segs, points, window rects) are mapped into `art.js`'s shared pools so the existing transition system can morph to and from it.
+
 ## Background artwork — continuous computational landscapes
 
 **Reference:** `docs/reference.png`, showing the four centred pages framed by scenery plus the Home → Experiences storyboard. Match its composition, moderate detail, line weight and faded colour.

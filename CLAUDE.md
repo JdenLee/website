@@ -24,6 +24,8 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
 | `docs/reference.png` | Concept reference for the four scenes and the transition storyboard. |
+| `docs/references/` | Licensed photo references used for tracing scenes. |
+| `studio/` | Standalone scene studies (traced geometry + preview pages), built before integration. |
 | `README.md` | Overview, running locally, how to update content. |
 
 ## Architecture & behaviour to preserve
@@ -50,3 +52,15 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - Match existing code style: ES5-style IIFEs, `var`, string-built HTML with `esc()` for all content.
 - Placeholder content stays clearly marked (`[Brackets]`, "Sample entries" note). Never invent real personal details, affiliations or achievements.
 - Don't add pages, sections or features beyond `SPEC.md`. Future ideas belong in `docs/design.md` → *Future directions*.
+
+## Artwork workflow (current — scenes are being rebuilt)
+
+The procedurally composed scenes in `art.js` were judged not good enough ("mathematical primitives arranged into approximate landscapes"). Scenes are now rebuilt **one at a time, artwork first**, in `studio/`, and only integrated into the site after the owner approves each one:
+
+1. Choose a real reference photo (freely licensed). Store it in `docs/references/` and credit it in `docs/design.md` and on the study page.
+2. **Trace** the major geometry by hand into a scene file in that photo's pixel space: outlines, gables, chimneys, windows, towers, boats. Don't approximate architecture or silhouettes with noise or generic functions.
+3. Procedural code adds only **secondary** computational texture inside the traced shapes (brick dashes, tile dots, timber studs, stone courses), plus water signals, reflections resampled from the traced outlines, and ambient animation.
+4. Preview it standalone (`studio/<scene>.html`: no site UI, a toggle to overlay the reference photo, a theme toggle).
+5. Integrate it into `art.js` (shared pools and transitions) only after approval.
+
+Status: **Bruges** (`studio/bruges.js`, `studio/bruges.html`) is the proof of concept and is awaiting approval. Home, Crater Lake and the Matterhorn still use the old `art.js` scenes; don't rebuild them until Bruges is approved. Don't hand-tune the old `art.js` scenes further.
