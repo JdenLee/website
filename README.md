@@ -1,8 +1,8 @@
 # Personal website
 
-Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set inside a persistent low-poly wireframe world that geometrically transforms between four places as you navigate: a Swiss Alpine valley, a Bruges canal, Crater Lake and the Matterhorn above Zermatt.
+Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against wireframe scenes that crossfade as you navigate: Alpine peaks, a canal city, Crater Lake and a Matterhorn village.
 
-Plain HTML, CSS and JavaScript with no build step. The background uses Three.js and Delaunator from a CDN.
+Plain HTML, CSS and JavaScript. No build step and no dependencies.
 
 ## Run locally
 
@@ -41,13 +41,13 @@ Bracketed values (`[Full Name]`) and the sample experiences/projects are placeho
 index.html      page shell (name, nav, theme switch, empty sections)
 content.js      all site content
 app.js          rendering, routing, nav toggle, theme switch
-scenes.js       wireframe environment geometry (the four places)
-art.js          background engine: one Three.js scene, morph transitions, ambient motion
-studio/         standalone environment viewer
+art.js          background: per-page scene SVG, crossfade, ambient loop
+assets/scenes/  the four approved scene SVGs
+work/           full wireframe asset pack (reference only, not deployed)
 styles.css      design tokens, layout, typography
 SPEC.md         specification — source of truth for behaviour and design
 CLAUDE.md       context for Claude Code sessions
 docs/design.md  visual identity, artwork, decisions, future directions
 ```
 
-Colours, fonts and layout sizes are CSS custom properties at the top of `styles.css`. The background is documented in `CLAUDE.md` → *Background*; the references are in `docs/references/`.
+Colours, fonts and layout sizes are CSS custom properties at the top of `styles.css`. The background is documented in `CLAUDE.md` → *Background*.

@@ -1,0 +1,12 @@
+{
+  "scene": "home-alpine-peaks",
+  "width": 1672,
+  "height": 941,
+  "maskPixels": 69188,
+  "skeletonPixels": 46496,
+  "paths": 4820,
+  "vertices": 11283,
+  "edges": 12400,
+  "detectedImagePercent": 4.397,
+  "positiveLocalContrastEnergyCapturedPercent": 97.28
+}

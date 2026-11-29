@@ -1,0 +1,12 @@
+{
+  "scene": "experiences-canal-city",
+  "width": 1671,
+  "height": 941,
+  "maskPixels": 105582,
+  "skeletonPixels": 63577,
+  "paths": 3651,
+  "vertices": 8882,
+  "edges": 9405,
+  "detectedImagePercent": 6.715,
+  "positiveLocalContrastEnergyCapturedPercent": 97.72
+}

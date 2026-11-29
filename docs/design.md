@@ -34,11 +34,11 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 - Page changes: 0.35s fade with a 4px rise. Artwork scenes cross-fade over 0.7s. Theme changes ease colours over 0.4s.
 - All motion is removed under `prefers-reduced-motion`.
 
-## Background — continuous wireframe environments
+## Background — wireframe scenes
 
-The reference images in `docs/references/` (one per page) are the visual benchmark. The architecture, rules and tuning guide are in `CLAUDE.md` → *Background*, which is kept as the single source so they aren't duplicated here.
+Each section shows an approved wireframe SVG, used as-is. How it's wired up and how to tune it is documented in `CLAUDE.md` → *Background*, the single source, so it isn't duplicated here. The full source pack lives in `work/wireframe-assets/`.
 
-History, for context: earlier versions used graph doodles, data-viz landscapes and a photo-traced Bruges study. All were replaced because they read as mechanical or generic. The wireframe direction keeps the "computational" identity in the medium itself: real geometry, rendered as wires, that reorganises itself.
+History: earlier versions used graph doodles, data-viz landscapes, a photo-traced study and a procedural Three.js wireframe world. They were replaced by the approved SVG scenes.
 
 ## Decisions
 
@@ -48,16 +48,10 @@ History, for context: earlier versions used graph doodles, data-viz landscapes a
 - **Reserved nav column, mirrored on the right.** Content is centred and never moves when the nav toggles.
 - **Experience detail replaces the list in place** (`#experiences/<id>`) rather than opening a modal: it feels like turning a page in the same archive, is linkable, and keeps the back button meaningful.
 - **Projects kept as a full list** (not click-through) in this version. They share the index/hairline styling with Experiences; a structural redesign is a future option.
-- **Three.js with real 3D geometry.** It gives proper perspective and hidden-line removal (background-coloured occluders), and every vertex stays animatable. It's two small CDN libraries and still needs no build step.
-- **Art-directed geometry.** Peaks, the caldera, buildings and the Matterhorn are placed by hand; maths only samples, triangulates, animates and morphs.
-- **One camera, shared pools.** Scenes are expressed in normalised view space, so all four share a camera. Equal-size, screen-sorted pools make every pair of scenes morphable and interruptible with one code path. Zero-length padding wires grow out of and collapse into points.
+- **Approved SVGs as plain images, crossfaded.** The scenes have unrelated topologies, so a crossfade avoids inventing geometry correspondence. `<img>` keeps the 4–6k-path SVGs off the main DOM, and decoding before the fade prevents blank frames.
 - **No theme persistence.** Still an open decision in `SPEC.md`.
 
 ## Future directions (not implemented)
 
-Exploratory only — none of these are requirements.
-
-- Refine each environment further against its reference (Matterhorn summit, Crater Lake walls, Bruges house variety).
-- Smarter correspondence (e.g. matching ridges to rooflines) so specific structures map deliberately during morphs.
-- Gentle interactivity (e.g. the cursor perturbing nearby vertices).
-- More places; remembered theme preference; a dedicated mobile navigation design.
+- A light-theme variant of the artwork (the SVGs are tuned for a dark field).
+- Remembered theme preference; a dedicated mobile navigation design.

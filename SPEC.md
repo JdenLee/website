@@ -2,7 +2,7 @@
 
 This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the continuous wireframe environments background.
+**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the wireframe scene backgrounds.
 
 ## 1. Overview
 
@@ -12,7 +12,7 @@ The intended result balances three things:
 
 - a professional personal portfolio,
 - a minimalist editorial website,
-- a subtle, interactive wireframe world.
+- a subtle wireframe art piece.
 
 **Design direction:** minimalistic, modern and understated, set within low-poly wireframe memories of four places.
 
@@ -88,44 +88,20 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
-## 9. Background — continuous wireframe environments
+## 9. Background — wireframe scenes
 
-**Visual benchmark:** `docs/references/home-swiss-alps.png`, `experiences-bruges.png`, `projects-crater-lake.png`, `contact-matterhorn.png`. These are the only artwork references.
+Each section shows an approved wireframe SVG (`assets/scenes/`, source pack in `work/wireframe-assets/`):
 
-The site sits inside one persistent, interconnected wireframe world: minimalist, low-poly, Blender-style wireframe environments. Each page is a different place, and navigating transforms one into the next.
+- Home: `home-alpine-peaks.svg`
+- Experiences: `experiences-canal-city.svg`
+- Projects: `projects-crater-lake.svg`
+- Contact: `contact-matterhorn-village.svg`
 
-### 9.1 Visual language
-- **Wires only.** The scenery consists solely of visible edges. No filled or shaded surfaces, painted snow or water, photographic textures, dots, particles, histograms, distributions, symbols, ASCII, neon or glow. Colour exists only in the wires.
-- **Sparse and art-directed.** Larger polygons describe broad surfaces; selectively smaller ones describe ridges and architecture. Density varies naturally, with plenty of empty space. Never a dense CAD or engineering mesh.
-- **Real geometry.** Scenes are three-dimensional geometry whose vertices and edges the animation system can manipulate. They are not static images.
-- **Palette.** Faded natural wire colours: slate blue and blue-grey for rock; warm grey and ivory for snow and ridges; sage and olive for vegetation; ochre, gold and lavender for architecture. Depth is shown through wire intensity and fog. The wires are subtle but clearly visible.
-
-### 9.2 Places
-- **Home: Swiss Alpine valley.** Overlapping, irregular Alpine ranges around a deep central valley, distant peaks and a sloping green foreground meadow.
-- **Experiences: Bruges canal.** Canal-side houses with stepped and plain gables receding in perspective, the Belfry, a three-arch bridge, a small boat, wire reflections and a bare tree. Opening an experience doesn't reset it.
-- **Projects: Crater Lake.** The caldera enclosing an empty, calm lake, Wizard Island, surrounding walls, foreground terrain and conifers.
-- **Contact: Matterhorn above Zermatt.** An asymmetric Matterhorn with angular faces and ridges, surrounding ranges, and a small village with a church spire on the foreground slope.
-
-### 9.3 Ambient animation
-Settled scenes are quietly alive through the geometry itself:
-- small vertex waves through meadows and foregrounds;
-- rippling reflection wires and a drifting boat;
-- slow changes in wire intensity.
-
-The motion is continuous, temporally coherent and doesn't visibly loop. Buildings and silhouettes stay structurally stable, and not everything moves.
-
-### 9.4 Transitions
-- **Geometric transformation.** Navigation reorganises the current wireframe into the destination: wires stretch, sweep and redirect through space, the mesh opens up mid-flight, and colours migrate. It is wireframe-only throughout. It is not a crossfade, an image swap, a slide, a blank frame or particles.
-- **Any pair.** All 12 page-to-page directions transform directly, with no intermediate scenes.
-- **Interruptions.** Navigating mid-transition redirects from the current in-between state, with no snapping or restarting. Back and forward behave the same way. The foreground never waits for the background.
-
-### 9.5 Integration, themes and accessibility
-- The scenery fills the whole viewport behind the centred content. There are no frames, panels or opaque overlays; readability comes from composition and restrained wire intensity.
-- **Themes:** dark is wireframes on charcoal; light is delicate technical sketches on paper. The geometry is the same in both, and the colours are adapted rather than inverted. Switching themes, even mid-transition, keeps the scene and animation state.
-- **Interaction:** the art never intercepts pointer input or affects scrolling.
-- **Narrow screens:** the camera widens so each scene's subject stays in frame.
-- **Reduced motion:** still scenes and instant page switches.
-- **Performance:** frame rate capped. Without WebGL the site still works, with a plain background.
+- **Use the artwork as-is:** keep its colours, proportions, composition and negative space. Fit it responsively over the page background, and keep each scene's main subject visible on narrow screens.
+- **Ambient:** a slow, subtle loop with slight drift and gentle opacity variation.
+- **Navigation:** crossfade directly from the current scene to the selected one. The outgoing scene stays visible until the incoming SVG is ready, so there's no blank flash. Rapid switching ends on the latest choice; direct links and back/forward show the right scene. Opening an experience doesn't change the scene.
+- **Reduced motion:** static artwork and immediate switches.
+- **Interaction:** the background never intercepts pointer input or affects scrolling or layout.
 
 ## 10. Home page
 
@@ -242,7 +218,7 @@ The current small-screen layout moves the navigation into a row beneath the name
 ## 19. Out of scope (current version)
 
 - Additional primary pages or sections.
-- Background effects beyond the wireframe environments in §9.
+- Background effects beyond the wireframe scenes in §9.
 - Particle effects, 3D, custom cursors, or complex or flashy page transitions.
 - Card-heavy layouts, elaborate timelines, gradients or glow effects.
 - Interactive artwork, per-entry visual identities, project demos, and project detail views.
@@ -267,7 +243,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. Each page shows its wireframe place (Alps, Bruges, Crater Lake, Matterhorn), wires only, in both themes, with a readable foreground. Any page-to-page navigation geometrically transforms the scene, redirects are handled mid-transition, ambient motion moves the geometry, and reduced motion gets still scenes.
+8. Each section shows its approved wireframe SVG, fitted responsively with the subject in frame, with a subtle ambient loop, a direct crossfade on navigation without blank frames, and static artwork with instant switches under reduced motion.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.

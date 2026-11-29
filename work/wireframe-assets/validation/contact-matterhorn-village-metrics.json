@@ -1,0 +1,12 @@
+{
+  "scene": "contact-matterhorn-village",
+  "width": 1672,
+  "height": 941,
+  "maskPixels": 60749,
+  "skeletonPixels": 40687,
+  "paths": 4134,
+  "vertices": 9543,
+  "edges": 10485,
+  "detectedImagePercent": 3.861,
+  "positiveLocalContrastEnergyCapturedPercent": 95.21
+}
