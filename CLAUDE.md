@@ -23,13 +23,14 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
+| `docs/reference.png` | Concept reference for the four scenes and the transition storyboard. |
 | `README.md` | Overview, running locally, how to update content. |
 
 ## Architecture & behaviour to preserve
 
 - **Fixed layout**: `html/body` never scroll. Only `<main id="content">` scrolls. Name (top-left), nav (left, vertically centred), theme switch (top-right) stay put.
 - **Name = nav toggle** (`#name-toggle`, `aria-expanded`). Collapsed nav uses `visibility: hidden` so hidden links are not focusable. Nav state persists across page changes.
-- **Reserved nav column**: `--nav-width` is always reserved (and mirrored on the right above 1100px) so content is centred and never moves when the nav toggles. Below 720px the nav becomes a horizontal row in the header band.
+- **Reserved nav column**: `--nav-width` is always reserved so content never moves when the nav toggles. Above 1100px the content area ends at `36vw` from the right (left of centre), leaving room for the scenery. Below 720px the nav becomes a horizontal row in the header band.
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
 - **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
 - **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
@@ -39,7 +40,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
   - Projects: Crater Lake
   - Contact: Matterhorn and Zermatt
 
-  Scenes compile into shared pools (lines resampled to `M` vertices, points, bars, glyphs), padded and sorted so element *i* maps across all scenes. `Art.show(page)` morphs any scene into any other through a flow field with a positional sweep, and snapshots mid-transition state on redirects. Ambient motion animates data only. ~30/24fps, paused when hidden; reduced motion gives still scenes with instant switching. Colours live in `PALETTE` (both themes per element); visibility comes from `--art-opacity`, plus `--land-mask` for the text-column fade. Keep: recognisable places, rich but calm detail, faded distinguishable colours, readable foreground, no text-like annotations. The details and tuning table are in `docs/design.md`.
+  Scenes compile into shared pools (lines resampled to `M` vertices, points, bars, glyphs), padded and sorted so element *i* maps across all scenes. `Art.show(page)` morphs any scene into any other via an abstract ribbon state (sine-curve bundle plus histogram, as in the storyboard in `docs/reference.png`) with a positional sweep, and snapshots mid-transition state on redirects. Scene subjects sit on the right; content sits left of centre (`.content { right: 36vw }` above 1100px); `#place` shows the place caption (`SITE.places`). Ambient motion animates data only. ~30/24fps, paused when hidden; reduced motion gives still scenes with instant switching. Colours live in `PALETTE` (both themes per element); visibility comes from `--art-opacity`, plus `--land-mask` for the text-column fade. Keep: recognisable places, rich but calm detail, faded distinguishable colours, readable foreground, no text-like annotations. The details and tuning table are in `docs/design.md`.
 
 ## Conventions
 

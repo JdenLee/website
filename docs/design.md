@@ -36,35 +36,45 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 
 ## Background artwork — continuous computational landscapes
 
-**Concept.** Four personal places, one per page, reconstructed through the visual language of a data notebook, with one continuous computational environment that *reorganises itself* from place to place as you navigate. There is no illustration underneath: ridges are line graphs, facades are bars and matrices, water is signals, and so on.
+**Reference:** `docs/reference.png` (concept image: the four pages plus the Home → Experiences transition storyboard). It sets the composition, level of detail and the engraved/stippled style. Each scene's subject sits large on the **right**, with a smaller element on the left; the content column sits left of centre, and a place caption sits bottom-left ("Home —— Alpine Valley").
 
 | Page | Place | Built from |
 | --- | --- | --- |
-| Home | Swiss Alpine valley (the owner's photograph) | Rocky line-graph walls into a V; strata lines; stone scatter; hanging elevation bars; dashed contours; snow points and ASCII; a dashed-signal waterfall; teal river signal; tree-bar forests; rug-plot meadow; tiny figure; Gaussian-mixture clouds |
-| Experiences | Bruges canal | Row of houses with stepped, plain and bell gables (piecewise outlines with point markers); windows as a sparse matrix of bars, some lit; the belfry (three tiers, pinnacles, spire); distant lavender skyline and spires; stone bridge with arches mirrored into circles; two boats (curve plus data points); the street mirrored into broken horizontal water signals; resampled water points |
-| Projects | Crater Lake | Jagged caldera rim (Mt Scott hump) with irregular cliff bars to the water and contours; perspective lake signals (deep blue → teal) and a sparse point matrix; mirrored rim; Wizard Island as layered histograms, contour rings and a crater; the Phantom Ship; forested near rims with snags |
-| Contact | Matterhorn above Zermatt | Hand-placed silhouette (hooked summit, Hörnli shoulder, sheer north face, Zmutt shoulder); zig-zag triangle mesh; Hörnli edge with hatching; dashed rock bands; snow on ledges plus ASCII; banner cloud of points; chalets with wide-eaved roofs and warm lights; church tower; forests; meadow |
+| Home | Swiss Alpine valley (the owner's photograph) | Two rocky line-graph walls meeting in a V; combs of elevation bars hanging from the ridges; dotted offset contours; rock stipple; snow points; faint dotted distant range; a dotted-hill foreground on the left; a meadow knoll on the right with grass ticks and a tiny figure; dotted Gaussian-mixture clouds; stars |
+| Experiences | Bruges canal | A tall row of narrow houses rising to the right (stepped and plain gables with step markers and finials, dotted floor lines, a matrix of window bars, some lit); a stone bridge with railing posts, arch and mirrored arch; a rowing boat; reflections as vertical dotted columns; faint water signals; a left house and tower with a stippled tree; dotted distant rooftops |
+| Projects | Crater Lake | A large elliptical lake made of horizontal scanline segments plus stipple and a dotted shore; Wizard Island as a stippled cone with vertical hatching, crater and reflection columns; far caldera walls hatched down to the water; a hatched peak on the left; a forest band of tree ticks along the bottom |
+| Contact | Matterhorn above Zermatt | Hand-placed silhouette (hooked summit, steep faces, long Zmutt ridge) with fine hatching (ivory east face, lavender north face), a face edge, snow and lavender stipple; a banner cloud; hatched mid ranges with lavender stipple; dotted foreground hills with a comb; Zermatt as a row of chalets with warm lights and a church spire |
 
-The reference photograph and the concept image are **not in the repo**. Silhouettes are hand-placed control points (in each scene function in `art.js`), so they can be refined against the references later.
+Silhouettes are hand-placed control points inside each scene function in `art.js`, so they can be refined against the photograph and the reference.
 
 ### One system, four states
 
-Every scene is written with one small vocabulary (`Builder` in `art.js`) and compiles into four **pools**: `lines` (chunked and resampled to `M` vertices), `points`, `bars` and `glyphs`. Pools are padded to the same size with invisible clones of real elements, then sorted by x. Element *i* of any scene therefore corresponds to element *i* of every other scene, so **any page transforms directly into any other**. There is no chain of hard-coded pairs.
+Every scene is written with one vocabulary (`Builder`: `line`, `pt`, `seg`, `gl`, plus `ridge`, `dots`, `comb`, `hatch`, `stipple`, `columns`, `stars`, `cloud`, `trees`). It compiles into four **pools**:
+- `lines`: resampled to `M` vertices.
+- `points`.
+- `segs`: straight segments.
+- `glyphs`.
 
-**Transition.**
-- Every element interpolates from where it is now to its destination. It starts after a delay that sweeps across the screen (left→right when moving forward in the nav, right→left when moving back) plus a small depth offset.
-- Lines peel vertex by vertex.
-- In flight, elements are carried by a smooth vector field with a sweep drift, so the scene loosens into a flowing field of data and re-settles as the new place.
-- Colour travels with the geometry. Total time is about 2.3s; the foreground never waits for it.
+Pools are padded to equal size with invisible clones and sorted by x, so element *i* corresponds across all scenes and **any page transforms directly into any other**.
 
-**Redirects.** Navigating mid-transition snapshots the current in-between state as the new source and starts again from there, with no snap-back. History navigation goes through the same path.
+### Transition: following the reference storyboard
 
-**Themes.** Each element carries both themes' RGB values, so a theme switch (even mid-transition) changes colour only.
+Every element travels **source → ribbon → destination**:
+1. The current scene.
+2. **Extract and abstract.** The scene leaves in a sweep across the screen, left→right going forward in the nav and right→left going back, with depth staggering. Lines peel vertex by vertex.
+3. **Computational morph.** In the ribbon, lines lie along a bundle of travelling sine curves, points ride those curves, and segments stand as a histogram underneath.
+4. **Reconstruct.** The destination rebuilds out of the ribbon, in the same sweep.
+5. **Arrival.**
+
+Colour travels with the geometry. Ambient motion pauses while an element is in flight. One element's journey takes `DUR` = 1.5s, and the whole transition about 2.5s; content never waits.
+
+**Redirects.** Navigating mid-transition snapshots the current in-between state (including ribbon positions) as the new source. History navigation goes through the same path.
+
+**Themes.** Each element stores both themes' RGB values, so a theme switch (even mid-transition) changes colour only.
 
 **Occlusion and readability.**
-- Scenes are built front-to-back. Nearer ridges are registered as occluders, so hidden lines and points are never emitted.
-- Two soft `destination-out` masks thin the art behind the reading column (`--land-mask`) and around the nav.
-- There is no panel and no hard edge.
+- Scenes are built front-to-back with registered occluders, so hidden marks are never emitted.
+- Soft `destination-out` masks thin the art behind the content column (`--land-mask`) and around the nav.
 
 ### Ambient motion — animate the data
 
@@ -95,7 +105,7 @@ Signals are slow incommensurate sines, and each visit starts at a random time, s
 | --- | --- |
 | A place's shape or detail | its scene function (`home`, `bruges`, `crater`, `matterhorn`) |
 | Add a place | write a scene function, add it to `SCENES`, `SEEDS` and `ORDER`, and add the page |
-| Transition feel | `DUR` (per-element travel), `SPREAD` (sweep), `flow()` (field) and the amplitudes in `geomPoint` calls |
+| Transition feel | `DUR` (per-element journey), `SPREAD` (sweep), `waveY()` (the ribbon), `segGeom()` (the histogram) |
 | Ambient motion | `ambient()` |
 | Colours | `PALETTE` |
 | Overall visibility / text-column thinning | `--art-opacity`, `--land-mask` in `styles.css` |

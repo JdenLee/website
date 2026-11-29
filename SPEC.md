@@ -64,7 +64,7 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 6. Main content area
 
-- Horizontally centred as a group within the usable area, accounting for the navigation's space. Text within the group is left-aligned.
+- Positioned left of centre on wide screens (above 1100px), leaving the right side for the scenery, as in the reference. On narrower screens it is centred in the usable area. Text is left-aligned. It never overlaps the navigation.
 - The content has a readable, intentional width. It never extends into the navigation's area and stays clear of the viewport edges.
 - The content holds a consistent horizontal position across pages and menu states.
 - Home and Contact are vertically balanced in the viewport; Experiences and Projects start near the top and give their lists room.
@@ -90,6 +90,8 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 9. Background — continuous computational landscapes
 
+Visual reference: `docs/reference.png`. Each scene's subject sits large on the right-hand side, with a smaller element on the left. A small place caption sits bottom-left (e.g. "Home —— Alpine Valley").
+
 The whole site sits inside one continuous computational environment. Each page is a different place and personal memory, and navigating transforms one place into the next. The foreground stays simple and professional; the background is where the artistic experimentation happens.
 
 ### 9.1 Shared identity
@@ -113,7 +115,7 @@ The whole site sits inside one continuous computational environment. Each page i
 
 ### 9.3 Transitions
 
-- **Same material.** The four places are states of one system. On navigation the current scene computationally reorganises into the destination: it loosens into a flowing field of data and reconstructs as the new geometry. The background never blanks or restarts. Crossfades and image switching are not the mechanism.
+- **Same material.** The four places are states of one system. On navigation the current scene computationally reorganises into the destination, following the reference storyboard (`docs/reference.png`): extract and abstract → computational morph (a ribbon of flowing curves, points and a histogram) → reconstruct → arrival. The background never blanks or restarts. Crossfades and image switching are not the mechanism.
 - **Any pair.** Any page transitions directly to any other (all 12 directions), with no intermediate scenes.
 - **Redirects.** Navigating mid-transition redirects smoothly from the current in-between state, without snapping, flashing or accumulating work. Browser back and forward behave the same way.
 - **Feel.** Movement propagates through the composition (sweep, depth, vertex by vertex) with momentum and resolution. The navigation, name, theme toggle and content stay stable, and transitions never block or delay content.

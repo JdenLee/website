@@ -221,6 +221,10 @@
     document.title = next.page === 'home' ? SITE.name : title + ' · ' + SITE.name;
 
     if (window.Art) window.Art.show(next.page);
+    if (SITE.places && SITE.places[next.page]) {
+      var label = next.page.charAt(0).toUpperCase() + next.page.slice(1);
+      document.getElementById('place').innerHTML = esc(label) + '<span class="place-rule"></span>' + esc(SITE.places[next.page]);
+    }
 
     if (!initial) {
       if (next.experience) {

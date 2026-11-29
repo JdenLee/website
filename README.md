@@ -29,6 +29,7 @@ Everything you'd normally edit is in **`content.js`**:
 | Projects | `projects` — `name`, `category`, `technologies`, `date`, `description`, optional `points` and `links` |
 | Contact | `contact` — `{ label, value, href }` |
 | "Sample entries…" note | `sampleNote` — set to `''` once real entries are in |
+| Place caption (bottom-left) | `places` — one label per page |
 
 Links are `{ label, href }`. `href: '#'` marks a placeholder; external `https://` links open in a new tab. Use `mailto:` for email.
 

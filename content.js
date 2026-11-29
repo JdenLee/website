@@ -27,6 +27,14 @@ window.SITE = {
     ]
   },
 
+  // The place each page's background shows (caption, bottom-left).
+  places: {
+    home: 'Alpine Valley',
+    experiences: 'Bruges, Belgium',
+    projects: 'Crater Lake',
+    contact: 'Matterhorn, Zermatt'
+  },
+
   // Optional line shown under the Experiences / Projects headings.
   sampleNote: 'Sample entries for layout purposes only.',
 
