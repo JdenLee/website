@@ -1,4 +1,15 @@
+/*
+ * Site behaviour: renders content.js into the page sections, hash routing,
+ * the name-based navigation toggle and the theme switch.
+ *
+ * Routes:  #home  #experiences  #experiences/<id>  #projects  #contact
+ */
 (function () {
+  'use strict';
+
+  var SITE = window.SITE;
+  var PAGES = ['home', 'experiences', 'projects', 'contact'];
+
   var root = document.documentElement;
   var site = document.querySelector('.site');
   var content = document.getElementById('content');
@@ -6,10 +17,137 @@
   var menuState = document.getElementById('menu-state');
   var themeToggle = document.getElementById('theme-toggle');
   var navLinks = document.querySelectorAll('.primary-nav a[data-page]');
-  var pages = document.querySelectorAll('.page[data-page]');
-  var PAGES = ['home', 'experiences', 'projects', 'contact'];
+  var sections = {};
+  document.querySelectorAll('.page[data-page]').forEach(function (el) {
+    sections[el.dataset.page] = el;
+  });
 
-  // ----- Navigation toggle (the name) -----
+  // ---------- Rendering helpers ----------
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function link(l) {
+    var external = /^https?:/.test(l.href);
+    return '<a href="' + esc(l.href) + '"' +
+      (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(l.label) + '</a>';
+  }
+
+  function joinDot(items) { return items.join('<span class="sep"> · </span>'); }
+
+  function block(label, body) {
+    return '<section class="block"><h2 class="label">' + esc(label) + '</h2>' + body + '</section>';
+  }
+
+  function list(items, cls) {
+    if (!items || !items.length) return '';
+    return '<ul class="' + cls + '">' + items.map(function (p) {
+      return '<li>' + esc(p) + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function pageHeader(title, count) {
+    return '<header class="page-header"><h1 class="page-title">' + esc(title) + '</h1>' +
+      (count != null ? '<span class="page-count">' + pad(count) + '</span>' : '') + '</header>' +
+      (SITE.sampleNote ? '<p class="note">' + esc(SITE.sampleNote) + '</p>' : '');
+  }
+
+  // ---------- Pages ----------
+  function renderHome() {
+    var p = SITE.profile;
+    sections.home.innerHTML = '<div class="inner">' +
+      '<h1 class="profile-name">' + esc(p.fullName) + '</h1>' +
+      '<p class="profile-headline">' + esc(p.headline) + '</p>' +
+      '<p class="profile-org">' + esc(p.organization) + ' · ' + esc(p.field) + '</p>' +
+      '<p class="profile-location">' + esc(p.location) + '</p>' +
+      block('about', '<p>' + esc(p.about) + '</p>') +
+      block('interests', '<p>' + joinDot(p.interests.map(esc)) + '</p>') +
+      block('links', '<p>' + joinDot(p.links.map(link)) + '</p>') +
+      '</div>';
+  }
+
+  function renderExperienceList() {
+    var rows = SITE.experiences.map(function (e, i) {
+      return '<li><a class="row" href="#experiences/' + esc(e.id) + '" data-id="' + esc(e.id) + '">' +
+        '<span class="row-index">' + pad(i + 1) + '</span>' +
+        '<span class="row-main">' +
+          '<span class="row-title">' + esc(e.organization) + '</span>' +
+          '<span class="row-sub">' + esc(e.role) + '</span>' +
+        '</span>' +
+        '<span class="row-meta">' +
+          '<span>' + esc(e.dates) + '</span>' +
+          (e.location ? '<span>' + esc(e.location) + '</span>' : '') +
+        '</span>' +
+        '<span class="row-arrow" aria-hidden="true">→</span>' +
+      '</a></li>';
+    }).join('');
+
+    sections.experiences.innerHTML = '<div class="inner">' +
+      pageHeader('Experiences', SITE.experiences.length) +
+      '<ol class="archive">' + rows + '</ol></div>';
+  }
+
+  function renderExperienceDetail(e) {
+    var i = SITE.experiences.indexOf(e);
+    var meta = [esc(e.dates)];
+    if (e.location) meta.push(esc(e.location));
+
+    sections.experiences.innerHTML = '<div class="inner">' +
+      '<article class="detail">' +
+        '<div class="detail-bar">' +
+          '<a class="back" href="#experiences"><span aria-hidden="true">←</span> All experiences</a>' +
+          '<span class="detail-position">' + pad(i + 1) + ' / ' + pad(SITE.experiences.length) + '</span>' +
+        '</div>' +
+        '<h1 class="detail-title" tabindex="-1">' + esc(e.organization) + '</h1>' +
+        '<p class="detail-role">' + esc(e.role) + '</p>' +
+        '<p class="detail-meta">' + joinDot(meta) + '</p>' +
+        '<div class="detail-body"><p>' + esc(e.description) + '</p></div>' +
+        (e.contributions && e.contributions.length
+          ? block('contributions', list(e.contributions, 'points')) : '') +
+        (e.skills && e.skills.length
+          ? block('skills & subjects', '<p>' + joinDot(e.skills.map(esc)) + '</p>') : '') +
+        (e.links && e.links.length
+          ? block('links', '<p>' + joinDot(e.links.map(link)) + '</p>') : '') +
+      '</article></div>';
+  }
+
+  function renderProjects() {
+    var items = SITE.projects.map(function (p, i) {
+      var meta = [esc(p.category)].concat(p.technologies.map(esc));
+      return '<li class="project">' +
+        '<div class="project-head">' +
+          '<span class="row-index">' + pad(i + 1) + '</span>' +
+          '<h2 class="project-title">' + esc(p.name) + '</h2>' +
+          '<span class="project-date">' + esc(p.date) + '</span>' +
+        '</div>' +
+        '<div class="project-body">' +
+          '<p class="project-meta">' + joinDot(meta) + '</p>' +
+          '<p>' + esc(p.description) + '</p>' +
+          list(p.points, 'points') +
+          (p.links.length ? '<p class="project-links">' + joinDot(p.links.map(link)) + '</p>' : '') +
+        '</div>' +
+      '</li>';
+    }).join('');
+
+    sections.projects.innerHTML = '<div class="inner">' +
+      pageHeader('Projects', SITE.projects.length) +
+      '<ol class="projects">' + items + '</ol></div>';
+  }
+
+  function renderContact() {
+    var rows = SITE.contact.map(function (c) {
+      return '<div><dt>' + esc(c.label) + '</dt><dd>' + link({ label: c.value, href: c.href }) + '</dd></div>';
+    }).join('');
+    sections.contact.innerHTML = '<div class="inner">' +
+      '<header class="page-header"><h1 class="page-title">Contact</h1></header>' +
+      '<dl class="contact-list">' + rows + '</dl></div>';
+  }
+
+  // ---------- Navigation toggle (the name) ----------
   function setNavOpen(open) {
     site.classList.toggle('nav-collapsed', !open);
     nameToggle.setAttribute('aria-expanded', String(open));
@@ -20,11 +158,11 @@
     setNavOpen(nameToggle.getAttribute('aria-expanded') !== 'true');
   });
 
-  // ----- Theme switch -----
+  // ---------- Theme switch ----------
   function setTheme(theme) {
     root.setAttribute('data-theme', theme);
     var next = theme === 'dark' ? 'light' : 'dark';
-    themeToggle.textContent = next === 'light' ? 'Light' : 'Dark';
+    themeToggle.textContent = next;
     themeToggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
   }
 
@@ -32,37 +170,90 @@
     setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
 
-  // ----- Page routing (hash based; only <main> content changes) -----
-  function currentPage() {
-    var id = location.hash.replace('#', '');
-    return PAGES.indexOf(id) === -1 ? 'home' : id;
+  // ---------- Routing ----------
+  var state = { page: null, experience: null };
+  var listScroll = 0;
+
+  function parseHash() {
+    var parts = location.hash.replace(/^#/, '').split('/');
+    var page = PAGES.indexOf(parts[0]) === -1 ? 'home' : parts[0];
+    var experience = null;
+    if (page === 'experiences' && parts[1]) {
+      experience = SITE.experiences.filter(function (e) { return e.id === parts[1]; })[0] || null;
+    }
+    return { page: page, experience: experience };
   }
 
-  function showPage(id, moveFocus) {
-    pages.forEach(function (page) {
-      page.hidden = page.dataset.page !== id;
+  function enter(section) {
+    section.classList.add('is-entering');
+    void section.offsetWidth; // restart the fade
+    section.classList.remove('is-entering');
+  }
+
+  function route(initial) {
+    var next = parseHash();
+    var prev = state;
+    var pageChanged = next.page !== prev.page;
+    var expChanged = next.experience !== prev.experience;
+    if (!pageChanged && !expChanged) return;
+
+    if (prev.page === 'experiences' && !prev.experience) listScroll = content.scrollTop;
+
+    Object.keys(sections).forEach(function (id) {
+      sections[id].hidden = id !== next.page;
     });
-    navLinks.forEach(function (link) {
-      if (link.dataset.page === id) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+    navLinks.forEach(function (a) {
+      if (a.dataset.page === next.page) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
-    content.scrollTop = 0;
-    var title = id.charAt(0).toUpperCase() + id.slice(1);
-    document.title = id === 'home' ? 'Jayden Lee' : title + ' · Jayden Lee';
-    if (moveFocus) content.focus({ preventScroll: true });
+
+    if (next.page === 'experiences' && (pageChanged || expChanged)) {
+      if (next.experience) renderExperienceDetail(next.experience);
+      else renderExperienceList();
+    }
+
+    var returningToList = !pageChanged && next.page === 'experiences' && !next.experience;
+    content.scrollTop = returningToList ? listScroll : 0;
+    enter(sections[next.page]);
+
+    var title = next.experience ? next.experience.organization
+      : next.page.charAt(0).toUpperCase() + next.page.slice(1);
+    document.title = next.page === 'home' ? SITE.name : title + ' · ' + SITE.name;
+
+    if (window.Art) window.Art.show(next.page);
+
+    if (!initial) {
+      if (next.experience) {
+        sections.experiences.querySelector('.detail-title').focus({ preventScroll: true });
+      } else if (returningToList && prev.experience) {
+        var row = sections.experiences.querySelector('.row[data-id="' + prev.experience.id + '"]');
+        if (row) row.focus({ preventScroll: true });
+      } else {
+        content.focus({ preventScroll: true });
+      }
+    }
+
+    state = next;
   }
 
   // Placeholder links (href="#") shouldn't navigate back to Home.
   document.addEventListener('click', function (e) {
-    var link = e.target.closest('a[href="#"]');
-    if (link) e.preventDefault();
+    if (e.target.closest('a[href="#"]')) e.preventDefault();
   });
 
-  window.addEventListener('hashchange', function () {
-    showPage(currentPage(), true);
+  // Escape returns from an experience to the list.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.experience) location.hash = '#experiences';
   });
 
+  window.addEventListener('hashchange', function () { route(false); });
+
+  // ---------- Init ----------
+  document.getElementById('site-name').textContent = SITE.name;
+  renderHome();
+  renderProjects();
+  renderContact();
   setTheme('dark');
   setNavOpen(true);
-  showPage(currentPage(), false);
+  route(true);
 })();

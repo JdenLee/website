@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+Personal portfolio website for Jayden Lee. A calm, minimal personal space — part professional portfolio, part editorial site, part quiet computational art piece. Hosted on Vercel from the GitHub repo `JdenLee/website` (branch `main`).
+
+**`SPEC.md` is the source of truth** for what the site should do and look like. `docs/design.md` records the visual identity and design decisions. If you change behaviour or design, update those documents in the same change; if code and spec disagree, ask rather than silently picking one.
+
+## Stack & commands
+
+- Plain static HTML/CSS/JS. **No framework, no build step, no dependencies, no package.json.** Keep it that way unless a change clearly needs more.
+- Fonts: IBM Plex Sans + IBM Plex Mono from Google Fonts (`index.html`).
+- Run locally: open `index.html` directly in a browser, or serve the folder with any static server (e.g. `python3 -m http.server`).
+- Deploy: push to `main`; Vercel serves the repo root as-is (no config file).
+- There are no tests or linters. Verify changes by rendering the site (all four pages, both themes, desktop ~1440px, ~1024px and phone ~390px widths).
+
+## Files
+
+| File | Responsibility |
+| --- | --- |
+| `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
+| `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
+| `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
+| `art.js` | Background artwork generator (`window.Art.show(page)`). Purely decorative, seeded, outputs SVG. |
+| `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
+| `SPEC.md` | Product/design specification. |
+| `docs/design.md` | Visual identity, artwork vocabulary, design decisions, future directions. |
+| `README.md` | Overview, running locally, how to update content. |
+
+## Architecture & behaviour to preserve
+
+- **Fixed layout**: `html/body` never scroll. Only `<main id="content">` scrolls. Name (top-left), nav (left, vertically centred), theme switch (top-right) stay put.
+- **Name = nav toggle** (`#name-toggle`, `aria-expanded`). Collapsed nav uses `visibility: hidden` so hidden links are not focusable. Nav state persists across page changes.
+- **Reserved nav column**: `--nav-width` is always reserved (and mirrored on the right above 1100px) so content is centred and never moves when the nav toggles. Below 720px the nav becomes a horizontal row in the header band.
+- **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
+- **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
+- **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default; no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
+- **Artwork**: one scene per page, drawn lazily and cached, cross-faded. It sits in `.art` (z-index 0, `pointer-events: none`, `aria-hidden`). It must stay in negative space (right edge + bottom-left corner), stay faint, and never obstruct content. Colour comes from `--art`, `--art-accent`, `--art-opacity`.
+
+## Conventions
+
+- Typography: IBM Plex Sans for names, headings, nav, body. IBM Plex Mono only for dates, indices, metadata, small labels and the artwork. Weights 300–500; avoid bold.
+- Separators are 1px hairlines in `--rule`. No cards, shadows, heavy borders, gradients or icons.
+- Motion is subtle (≤ 0.7s fades, small translations) and disabled under `prefers-reduced-motion`.
+- Match existing code style: ES5-style IIFEs, `var`, string-built HTML with `esc()` for all content.
+- Placeholder content stays clearly marked (`[Brackets]`, "Sample entries" note). Never invent real personal details, affiliations or achievements.
+- Don't add pages, sections or features beyond `SPEC.md`. Future ideas belong in `docs/design.md` → *Future directions*.

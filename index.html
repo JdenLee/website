@@ -5,20 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jayden Lee</title>
   <meta name="description" content="Personal portfolio of Jayden Lee.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
+  <script src="art.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
   <div class="site">
+    <!-- Decorative background artwork, drawn by art.js. Never interactive. -->
+    <div class="art" id="art" aria-hidden="true"></div>
+
     <header class="identity">
       <button type="button" class="name-toggle" id="name-toggle"
               aria-expanded="true" aria-controls="primary-nav">
-        Jayden Lee
+        <span id="site-name"></span>
         <span class="visually-hidden" id="menu-state">(menu open)</span>
       </button>
     </header>
 
     <button type="button" class="theme-toggle" id="theme-toggle"
-            aria-label="Switch to light theme">Light</button>
+            aria-label="Switch to light theme">light</button>
 
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <ul>
@@ -29,201 +38,13 @@
       </ul>
     </nav>
 
+    <!-- Page sections are filled from content.js by app.js -->
     <main class="content" id="content" tabindex="-1">
-
-      <!-- HOME -->
-      <section class="page page--centered" id="page-home" data-page="home" aria-labelledby="home-title">
-        <div class="inner">
-          <h1 id="home-title" class="profile-name">[Full Name]</h1>
-          <p class="profile-headline">[Professional or Academic Headline]</p>
-          <p class="muted">[University / Organization] · [Field of Study]</p>
-          <p class="muted">[Location]</p>
-
-          <h2>About</h2>
-          <p>[A brief introduction describing my background, interests, and current professional or academic focus.]</p>
-
-          <h2>Interests</h2>
-          <p>[Professional Interest 1] · [Professional Interest 2] · [Academic Interest 1] · [Academic Interest 2]</p>
-
-          <h2>Links</h2>
-          <p class="inline-links">
-            <a href="#">[LinkedIn]</a> · <a href="#">[GitHub]</a> · <a href="#">[Resume]</a>
-          </p>
-        </div>
-      </section>
-
-      <!-- EXPERIENCES (mock content) -->
-      <section class="page" id="page-experiences" data-page="experiences" aria-labelledby="experiences-title" hidden>
-        <div class="inner">
-          <h1 id="experiences-title" class="page-title">Experiences</h1>
-          <p class="note">Sample entries for layout purposes only.</p>
-
-          <ol class="entries">
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Northfield Analytics</h2>
-                <span class="entry-date">Jun 2025 – Aug 2025</span>
-              </div>
-              <p class="entry-meta">Data Science Intern · Boston, MA</p>
-              <p>Worked with the product analytics team to improve reporting on customer retention.</p>
-              <ul class="entry-points">
-                <li>Built a weekly cohort analysis pipeline that replaced a set of manual spreadsheet reports.</li>
-                <li>Presented findings on churn drivers to product managers and engineering leads.</li>
-                <li>Documented data definitions for a shared internal metrics glossary.</li>
-              </ul>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Human–Computer Interaction Lab</h2>
-                <span class="entry-date">Jan 2025 – Present</span>
-              </div>
-              <p class="entry-meta">Undergraduate Research Assistant · Pittsburgh, PA</p>
-              <p>Supporting a study on how students use digital tools to plan coursework. Responsibilities include recruiting participants, running semi-structured interviews, and coding qualitative data alongside graduate researchers.</p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Student Technology Association</h2>
-                <span class="entry-date">Sep 2024 – Present</span>
-              </div>
-              <p class="entry-meta">Vice President of Events · Pittsburgh, PA</p>
-              <p>Organize workshops and speaker events for a student organization of roughly 200 members.</p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Riverside Software Co.</h2>
-                <span class="entry-date">May 2024 – Aug 2024</span>
-              </div>
-              <p class="entry-meta">Software Engineering Intern · Remote</p>
-              <p>Contributed to the internal tools team responsible for deployment dashboards used across several engineering groups.</p>
-              <ul class="entry-points">
-                <li>Implemented filtering and search for a deployment history view.</li>
-                <li>Wrote integration tests that reduced regressions in the release process.</li>
-                <li>Participated in code review and weekly planning with a team of six engineers.</li>
-                <li>Paired with a senior engineer on migrating a legacy service to a newer API.</li>
-              </ul>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">University Writing Center</h2>
-                <span class="entry-date">Sep 2023 – May 2024</span>
-              </div>
-              <p class="entry-meta">Peer Tutor · Pittsburgh, PA</p>
-              <p>Held one-on-one sessions helping students structure technical reports and research papers.</p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Lakeside Community Center</h2>
-                <span class="entry-date">Jun 2023 – Aug 2023</span>
-              </div>
-              <p class="entry-meta">Volunteer Coding Instructor · Seattle, WA</p>
-              <p>Taught introductory programming to middle school students in a summer program, developing short weekly lessons and small group projects.</p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Department of Statistics</h2>
-                <span class="entry-date">Jan 2023 – May 2023</span>
-              </div>
-              <p class="entry-meta">Teaching Assistant, Introductory Statistics · Pittsburgh, PA</p>
-              <p>Led weekly recitations, held office hours, and graded assignments for a course of about 120 students.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- PROJECTS (mock content) -->
-      <section class="page" id="page-projects" data-page="projects" aria-labelledby="projects-title" hidden>
-        <div class="inner">
-          <h1 id="projects-title" class="page-title">Projects</h1>
-          <p class="note">Sample entries for layout purposes only.</p>
-
-          <ol class="entries">
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Transit Delay Explorer</h2>
-                <span class="entry-date">Fall 2025</span>
-              </div>
-              <p class="entry-meta">Data Analysis · Python, pandas, SQL</p>
-              <p>An exploratory analysis of public bus delay data, looking at how weather and time of day relate to late arrivals. Includes a short written report summarizing the findings.</p>
-              <p class="entry-links"><a href="#">Repository</a> · <a href="#">Demo</a></p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Study Planner</h2>
-                <span class="entry-date">Spring 2025</span>
-              </div>
-              <p class="entry-meta">Web Application · TypeScript, React</p>
-              <p>A small web app for organizing assignments and deadlines by course.</p>
-              <p class="entry-links"><a href="#">Repository</a></p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Reading Habits Survey</h2>
-                <span class="entry-date">Jan 2025 – Apr 2025</span>
-              </div>
-              <p class="entry-meta">Academic Research · Survey Design, R</p>
-              <p>A course project investigating how undergraduate students choose what to read outside of class. Designed the survey instrument, collected responses from about 150 participants, and ran descriptive and regression analyses.</p>
-              <ul class="entry-points">
-                <li>Wrote the study protocol and consent materials.</li>
-                <li>Produced a final paper and a short class presentation.</li>
-              </ul>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Command-Line Budget Tracker</h2>
-                <span class="entry-date">Summer 2024</span>
-              </div>
-              <p class="entry-meta">Personal Tool · Go</p>
-              <p>A terminal utility for logging expenses and generating monthly summaries from CSV files.</p>
-              <p class="entry-links"><a href="#">Repository</a></p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Image Classifier Comparison</h2>
-                <span class="entry-date">Spring 2024</span>
-              </div>
-              <p class="entry-meta">Machine Learning · Python, PyTorch</p>
-              <p>Compared several small convolutional network architectures on a public image dataset, focusing on the trade-off between accuracy and training time.</p>
-              <p class="entry-links"><a href="#">Repository</a> · <a href="#">Demo</a></p>
-            </li>
-
-            <li class="entry">
-              <div class="entry-head">
-                <h2 class="entry-title">Campus Events Bot</h2>
-                <span class="entry-date">Fall 2023</span>
-              </div>
-              <p class="entry-meta">Automation · JavaScript, Node.js</p>
-              <p>A chat bot that posts a daily digest of upcoming campus events to a student group channel.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section class="page page--centered" id="page-contact" data-page="contact" aria-labelledby="contact-title" hidden>
-        <div class="inner">
-          <h1 id="contact-title" class="page-title">Contact</h1>
-          <dl class="contact-list">
-            <div><dt>Email</dt><dd><a href="#">[email@example.com]</a></dd></div>
-            <div><dt>LinkedIn</dt><dd><a href="#">[linkedin.com/in/username]</a></dd></div>
-            <div><dt>GitHub</dt><dd><a href="#">[github.com/username]</a></dd></div>
-            <div><dt>Other</dt><dd><a href="#">[Additional Link]</a></dd></div>
-          </dl>
-        </div>
-      </section>
-
+      <section class="page page--centered" data-page="home" aria-label="Home"></section>
+      <section class="page" data-page="experiences" aria-label="Experiences" hidden></section>
+      <section class="page" data-page="projects" aria-label="Projects" hidden></section>
+      <section class="page page--centered" data-page="contact" aria-label="Contact" hidden></section>
     </main>
   </div>
-
-  <script src="app.js"></script>
 </body>
 </html>

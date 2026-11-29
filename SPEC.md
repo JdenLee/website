@@ -1,585 +1,250 @@
-# Personal Portfolio Website — V1 Specification
+# Personal Portfolio Website — Specification (V2)
 
-## 1. Project Overview
+This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-Create a minimal personal portfolio website that serves as a centralized representation of my personal background, experiences, projects, and contact information.
+**Status:** V2 implemented. V1 established layout and navigation; V2 added the typography, the Experiences list/detail redesign and the background artwork.
 
-Version 1 is primarily a structural and visual prototype. Its purpose is to establish the fundamental layout, navigation system, content organization, and overall user experience before introducing actual portfolio content or more sophisticated visual elements.
+## 1. Overview
 
-The website should feel like a personal digital space rather than a conventional scrolling portfolio or commercial landing page.
+A minimal personal portfolio that represents the owner's background, experiences, projects and contact information. It should feel like a personal digital space — not a conventional scrolling portfolio, commercial landing page or dashboard.
 
-For this version, use placeholder information and mock content wherever actual personal information has not been provided.
+The intended result balances three things:
 
-Do not prioritize elaborate visual design, animations, illustrations, or decorative elements at this stage.
+- a professional personal portfolio,
+- a minimalist editorial website,
+- a subtle computational art piece.
 
-## 2. Core Design Principles
+**Design direction:** minimalistic, modern, understated and subtly computational. Its artistic identity comes from the meeting of nature, data science and machine learning ("computational naturalism").
 
-- Minimal and understated appearance.
-- Clean and intentional use of whitespace.
-- Consistent layout across all pages.
-- Simple and intuitive navigation.
-- Horizontally centered primary content.
-- Support for both dark and light themes.
-- Fixed overall website layout.
-- Clear separation between navigation and page content.
-- Easy replacement of placeholder content in future versions.
+Placeholder and mock content is used wherever real personal information has not been provided.
 
-The website should not feel overcrowded, overly designed, or unnecessarily complex.
+## 2. Core principles
 
-Minimalism should be achieved through thoughtful positioning, spacing, and typography rather than excessive use of cards, borders, or decorative containers.
+- Minimal and understated; clean, intentional whitespace. Generous negative space; not every empty area needs filling.
+- Consistent global layout across all pages; navigation clearly separated from content.
+- Primary content horizontally centred.
+- Dark and light themes, both intentionally designed.
+- Fixed overall layout; only content areas scroll.
+- Minimalism through positioning, spacing and typography — not cards, borders or decorative containers.
+- Calm, responsive, refined interactions that never draw attention to themselves.
+- Personality comes from the artistic identity and attention to detail, not from the number of features.
+- Placeholder content is easy to identify and replace.
 
-## 3. Overall Website Layout
+## 3. Global layout
 
-### 3.1 Global Structure
+Four persistent areas:
 
-The website consists of four primary areas:
+1. Name / identity element (top-left).
+2. Collapsible vertical navigation (left, vertically centred).
+3. Main content area (horizontally centred).
+4. Theme switch.
 
-1. Name and identity element in the top-left corner.
-2. Collapsible vertical navigation on the left side.
-3. Main content area positioned toward the horizontal center.
-4. Light and dark theme switch.
+Plus a decorative background artwork layer behind everything (§9).
 
-These elements should form a consistent global structure across every page.
+The overall site occupies the viewport and does not scroll as a page. The name, navigation and theme switch stay fixed. Content areas may scroll vertically (Experiences, Projects, experience detail), and scrolling them never moves the global layout. Navigating between pages changes only the main content.
 
-Navigating between pages should primarily change the main content area rather than reconstructing the entire visual layout.
+## 4. Name and identity element
 
-### 3.2 Viewport Behavior
+- The owner's name is shown in the top-left on every page, in both themes.
+- It is part of the typography, not an oversized logo or conventional button. It is set slightly larger than the navigation, in IBM Plex Sans at medium weight.
+- Clicking it toggles the navigation menu (show ⇄ hide). It does not navigate to Home. No separate hamburger button.
+- Its position never changes with the menu state.
 
-The overall website should occupy the available viewport.
+## 5. Primary navigation
 
-The website itself should not behave like a traditional vertically scrolling webpage.
+- Exactly four items, in order: **Home, Experiences, Projects, Contact**.
+- They are arranged vertically on the left, and the group is vertically centred in the viewport. The menu is not a dropdown under the name.
+- Text-only and visually secondary. There is no sidebar container, and no icons, borders or backgrounds.
+- The current page is identifiable. It is currently shown with full-contrast text and a short tick to the left.
+- **Expanded:** all items visible; content readable and unobstructed.
+- **Collapsed:** all items hidden and non-interactive (not focusable); the name remains interactive; the current page is unchanged.
+- Toggling causes no significant movement of the main content. The navigation never overlaps content.
+- The menu state is not reset when switching pages.
+- Initial state: expanded. This is still open for revision.
 
-The global layout, name, navigation, and theme switch should remain in their respective positions while visitors interact with page content.
+## 6. Main content area
 
-Individual content areas may support vertical scrolling where necessary, particularly on the Experiences and Projects pages.
+- Horizontally centred as a group within the usable area, accounting for the navigation's space. Text within the group is left-aligned.
+- The content has a readable, intentional width. It never extends into the navigation's area and stays clear of the viewport edges.
+- The content holds a consistent horizontal position across pages and menu states.
+- Home and Contact are vertically balanced in the viewport; Experiences and Projects start near the top and give their lists room.
 
-Scrolling within these content areas should not cause the global website layout to move.
+## 7. Typography
 
-## 4. Name and Identity Element
+- **IBM Plex Sans** (primary): the name, page headings, navigation, organisation and project names, body text and general content.
+- **IBM Plex Mono** (selective): dates, entry numbers, metadata, secondary labels, and the computational and mathematical elements of the artwork.
+- The typography should feel modern, refined, slightly technical and distinctive, without resembling a terminal or code editor.
+- Avoid excessively bold type. Hierarchy comes from size, weight (light to medium), spacing and contrast.
 
-### 4.1 Positioning
+## 8. Themes
 
-My name should be displayed in the top-left corner of the website.
+- Dark and light themes, both fully functional. Dark is the default.
+- Both are designed intentionally and are not inversions of each other. Each is neutral and understated: no neon, gradients, glows or futuristic effects.
+- Both share the same layout, typography, hierarchy, spacing, behaviour and page structure.
+- A visible, keyboard-accessible theme switch is available on every page. Switching:
+  - updates every visible element consistently;
+  - preserves the current page, the open experience and the menu state;
+  - doesn't change the layout.
+- The artwork keeps its subtlety and character in both themes.
+- Readability, hierarchy and navigation clarity are consistent across themes.
 
-The name should remain visible across all pages and in both themes.
+## 9. Background artwork — computational naturalism
 
-It should have a clean, understated appearance and should not be presented as an oversized logo or decorative branding element.
+A subtle artistic background throughout the site. It shows delicate plants, leaves, stems, branches and other natural forms built from the visual language of computer science, data science, statistics and machine learning. Examples of that language include ASCII art, mathematical notation, neural networks, data points, distributions, matrices, computational graphs and algorithms.
 
-### 4.2 Interactive Behavior
+Requirements:
 
-My name should function as the toggle for the primary navigation menu.
+- **Integrated anatomy.** Computational elements form the plants' anatomy. Symbols or charts are not placed beside ordinary botanical drawings.
+- **Detail.** The artwork is intricate and thoughtful up close, while staying subtle and unobtrusive at a glance.
+- **Placement.** It occupies negative space around the content, as atmosphere integrated into the environment rather than illustrations placed arbitrarily.
+- **No interference.** It never competes with text, never interferes with navigation or interaction, and never reduces readability.
+- **Tone.** Restrained and sophisticated: not futuristic, cyberpunk, gamified or a "hacker" interface.
+- **Per-page variation.** It may vary between pages, but every page belongs to one cohesive artistic direction.
+- **Separation.** It is purely decorative and kept separate from content and navigation, so it can evolve independently.
 
-When the visitor clicks my name:
+The current interpretation, with one specimen per page, is documented in `docs/design.md`.
 
-- If the navigation menu is hidden, it should become visible.
-- If the navigation menu is visible, it should become hidden.
+## 10. Home page
 
-The name should remain in the same position regardless of the navigation menu's visibility.
+A simplified professional profile, similar to the introduction on a LinkedIn profile. It is provisional and may be redesigned later.
 
-A separate hamburger menu button is not required.
+Template fields (placeholders until real information is provided):
 
-Clicking my name should toggle the menu rather than automatically redirecting the visitor to the Home page.
+- full name;
+- headline;
+- university or organisation;
+- field of study;
+- location;
+- About;
+- Interests;
+- Links (LinkedIn, GitHub, Resume).
 
-### 4.3 Visual Treatment
+The fields are grouped, centred, concise and fit in the viewport, organised by typography and spacing with no cards.
 
-The name should appear as a natural part of the website's typography.
+**Excluded:** hero illustrations, profile statistics, elaborate branding, and photos that weren't requested. The background artwork (§9) is the only decorative element.
 
-Avoid making it look like a large conventional button.
+## 11. Experiences page
 
-The exact font, size, weight, and spacing are not yet finalized.
+### 11.1 List
 
-## 5. Primary Navigation
+A concise, minimal, interactive list that does not show every description at once. Each entry shows:
 
-### 5.1 Navigation Items
+- a small numerical index (01, 02, …);
+- the organisation;
+- the role;
+- the dates;
+- the location, where applicable;
+- a subtle indicator that the entry is clickable.
 
-The navigation should contain exactly four primary items, in the following order:
+The entire entry is clickable and keyboard-accessible.
 
-- Home
-- Experiences
-- Projects
-- Contact
+Entries are separated by thin, understated rules with generous spacing. There are no cards, heavy borders, containers, shadows or decorative UI. The list should feel like entries in a thoughtfully designed personal archive, not a dashboard.
 
-### 5.2 Navigation Position
+### 11.2 Detail view
 
-The navigation should be located on the left side of the website.
+Selecting an entry reveals a dedicated detail view showing:
 
-The menu items should be arranged vertically.
+- the organisation, role, dates and location;
+- the full description;
+- responsibilities and contributions;
+- relevant skills or subject areas, where applicable;
+- associated links, where applicable.
 
-The navigation group as a whole should be vertically centered within the available viewport.
+It keeps the same visual identity and global structure, as a natural continuation of the list. There is a clear way back to the list. Returning restores the visitor's place in the list. Each experience has its own linkable URL.
 
-The menu should not appear as a dropdown directly beneath my name.
+### 11.3 Constraints
 
-Instead, my name acts as the toggle for a separate navigation group positioned along the vertically centered left side of the website.
+- The list and the detail view can scroll within the content area while the global layout stays fixed.
+- Experience selection remains a simple clickable list. Do not add computational graphs, interactive networks, botanical navigation or complex selection mechanisms.
+- The fictional mock experiences remain until real ones are provided. They are labelled as samples and never presented as real.
 
-### 5.3 Navigation Appearance
+## 12. Projects page
 
-The navigation should be visually minimal.
+- A simple vertical list of projects. Each entry shows the name, category, technologies or subjects, date, description, optional contributions, and example repository and demo links.
+- The list shares the index numbering, hairline separators and typography of the Experiences list. Every entry's full content is shown on the page; there is no detail view in V2.
+- No thumbnails, interactive previews, elaborate cards or case studies.
+- The list scrolls within the content area. Fictional mock projects are labelled as samples.
 
-- Menu items should primarily consist of text.
-- Items should have consistent vertical spacing.
-- The currently selected page should be identifiable.
-- Navigation should not require a large visible sidebar container.
-- Avoid unnecessary icons, borders, backgrounds, or decorative elements.
-- Navigation should remain visually secondary to the main page content.
+## 13. Contact page
 
-The exact active and hover styles are left open.
+Placeholder templates for email, LinkedIn, GitHub and an additional link, grouped, centred and minimal. No real contact information is invented, and there is no contact form.
 
-### 5.4 Expanded State
-
-When the menu is expanded:
-
-- All four navigation items should be visible.
-- The items should appear in their designated left-side position.
-- The main content should remain readable and unobstructed.
-- The name should remain visible in the top-left corner.
-
-### 5.5 Collapsed State
-
-When the menu is collapsed:
-
-- All four navigation items should be hidden.
-- The name should remain visible and interactive.
-- The currently selected page should remain unchanged.
-- The main content should remain accessible.
-- The website should retain its minimal appearance.
-
-### 5.6 Navigation Stability
-
-Opening or closing the navigation should not cause significant or distracting movement of the main content.
-
-The primary content should be positioned with sufficient consideration for the navigation's expanded state.
-
-The navigation should never overlap text, links, experience entries, project entries, or other primary content.
-
-The initial expanded or collapsed state has not yet been finalized.
-
-## 6. Main Content Area
-
-### 6.1 Horizontal Positioning
-
-The primary content of every page should be horizontally centered within the usable website area.
-
-The layout must account for the space occupied by the left-side navigation.
-
-The content should not extend into the navigation's designated area when the navigation is expanded.
-
-Horizontal centering refers to the positioning of the overall content group. Individual text elements within that group do not necessarily need to be center-aligned.
-
-For example, a horizontally centered experience list may contain left-aligned text.
-
-### 6.2 Vertical Positioning
-
-Vertical positioning may vary depending on the purpose of each page.
-
-The Home and Contact pages should feel balanced within the viewport.
-
-The Experiences and Projects pages should provide sufficient vertical space for their respective lists.
-
-Exact vertical alignment is not yet finalized.
-
-### 6.3 Content Width
-
-The main content area should have a readable and intentional width.
-
-Avoid stretching text across the entire screen.
-
-The content should have sufficient separation from the left-side navigation and the edges of the viewport.
-
-### 6.4 Content Stability
-
-The main content area should occupy a generally consistent horizontal position across all four pages.
-
-Switching pages or toggling the navigation should not make the website feel structurally inconsistent.
-
-## 7. Theme System
-
-### 7.1 Supported Themes
-
-The website must support two visual themes:
-
-- Dark theme
-- Light theme
-
-Both themes should be fully functional in Version 1.
-
-### 7.2 Dark Theme
-
-The dark theme should use a predominantly dark background with appropriately contrasting text and interactive elements.
-
-The appearance should be minimal, neutral, and understated.
-
-Avoid introducing neon colors, gradients, glowing elements, or futuristic visual effects at this stage.
-
-### 7.3 Light Theme
-
-The light theme should use a predominantly light background with appropriately contrasting text and interactive elements.
-
-The light theme should retain the same minimal visual identity as the dark theme.
-
-### 7.4 Theme Switch
-
-Provide a visible and accessible control that allows visitors to switch between the two themes.
-
-The theme switch should:
-
-- Be available across all pages.
-- Change the appearance of the entire website.
-- Update the background, text, navigation, and other visible elements consistently.
-- Preserve the currently selected page.
-- Preserve the navigation menu's current visibility.
-- Avoid changing the website's layout.
-
-The exact position and visual appearance of the theme switch are not yet finalized.
-
-### 7.5 Theme Consistency
-
-Both themes should share the same:
-
-- Layout
-- Typography
-- Content hierarchy
-- Spacing
-- Navigation behavior
-- Page structure
-
-The theme switch should change the visual appearance rather than create two separate website designs.
-
-Dark mode may be used as the initial prototype default.
-
-## 8. Home Page
-
-### 8.1 Purpose
-
-The Home page should provide a basic introduction to my identity and background.
-
-For Version 1, it should resemble a simplified professional profile containing the types of introductory information commonly found on LinkedIn.
-
-The Home page should not attempt to establish the final creative direction of the portfolio.
-
-### 8.2 Placeholder Content
-
-Use clearly identifiable templates for personal information that has not yet been provided.
-
-Potential fields include:
-
-- Full name
-- Professional or academic headline
-- University or current organization
-- Field of study
-- Current location
-- Brief personal introduction
-- Professional interests
-- Academic interests
-- Relevant professional links
-
-Example content structure:
-
-**[Full Name]**
-
-[Professional or Academic Headline]
-
-[University / Organization]
-
-[Location]
-
-**About**
-
-[A brief introduction describing my background, interests, and current professional or academic focus.]
-
-**Interests**
-
-[Interest 1] · [Interest 2] · [Interest 3]
-
-**Links**
-
-[LinkedIn] · [GitHub] · [Resume]
-
-These fields are placeholders and should not be interpreted as finalized content.
-
-### 8.3 Layout
-
-The Home page content should be grouped together and horizontally centered within the main content area.
-
-The content should remain concise and should fit comfortably within the viewport.
-
-The information should be organized using simple typography and spacing.
-
-Avoid unnecessarily separating each piece of information into individual cards or boxes.
-
-Empty space is acceptable.
-
-### 8.4 Scope
-
-Do not introduce:
-
-- Large hero illustrations
-- Decorative backgrounds
-- Animated visual elements
-- Interactive artwork
-- Profile statistics
-- Elaborate personal branding
-- Unrequested personal photographs
-
-The Home page is intentionally provisional and will be redesigned or expanded in future versions.
-
-## 9. Experiences Page
-
-### 9.1 Purpose
-
-The Experiences page should demonstrate how professional, academic, research, and organizational experiences could eventually be presented.
-
-For Version 1, the primary goal is to evaluate the layout and content organization.
-
-### 9.2 Mock Content
-
-Generate several fictional experience entries for demonstration purposes.
-
-The mock experiences should resemble realistic professional or academic portfolio entries without representing them as my actual experiences.
-
-Each entry may include:
-
-- Organization name
-- Position or role
-- Location
-- Start and end dates
-- Brief description
-- Example responsibilities or contributions
-
-Use varied description lengths to demonstrate how the layout accommodates different amounts of information.
-
-### 9.3 Presentation
-
-Experiences should be displayed in a simple vertical list.
-
-Each entry should be distinguishable through spacing and text hierarchy.
-
-Organization names, positions, dates, and descriptions should be easy to identify.
-
-Avoid elaborate timeline graphics, oversized cards, decorative icons, or complex interactive elements.
-
-The list should be horizontally centered within the main content area while maintaining readable text alignment.
-
-### 9.4 Scrolling Behavior
-
-The Experiences content area may be vertically scrollable.
-
-If the experience list exceeds the available vertical space:
-
-- Visitors should be able to scroll through the list.
-- The global website layout should remain fixed.
-- The name should remain in the top-left corner.
-- The navigation should remain in its designated position.
-- The theme switch should remain accessible.
-- Experience entries should not overlap other interface elements.
-
-Include enough mock entries to demonstrate and evaluate the scrolling behavior.
-
-## 10. Projects Page
-
-### 10.1 Purpose
-
-The Projects page should demonstrate how personal, academic, and technical projects could eventually be presented.
-
-Its structure should be substantially similar to the Experiences page during Version 1.
-
-### 10.2 Mock Content
-
-Generate several fictional project entries for demonstration purposes.
-
-Each project entry may include:
-
-- Project name
-- Project category
-- Brief description
-- Relevant technologies or subject areas
-- Project date or duration
-- Example repository link
-- Example demonstration link
-
-Mock projects should be sufficiently varied to demonstrate how the layout handles different types and lengths of content.
-
-They should not be represented as my actual completed projects.
-
-### 10.3 Presentation
-
-Projects should be displayed in a simple vertical list.
-
-The page should share the same fundamental layout, spacing, and information hierarchy as the Experiences page.
-
-Avoid introducing a separate complex visual design for projects.
-
-Project entries should be horizontally centered as a content group and should remain unobstructed by the navigation.
-
-Do not introduce project thumbnails, interactive previews, elaborate cards, or detailed case studies.
-
-### 10.4 Scrolling Behavior
-
-The Projects content area may be vertically scrollable.
-
-The scrolling behavior should follow the same principles as the Experiences page.
-
-Include enough mock projects to demonstrate how the page behaves when the list exceeds the available viewport space.
-
-## 11. Contact Page
-
-### 11.1 Purpose
-
-The Contact page should provide a simple location for future contact information and professional links.
-
-### 11.2 Placeholder Content
-
-Include templates for:
-
-- Email address
-- LinkedIn profile
-- GitHub profile
-- Additional relevant links, if necessary
-
-Do not invent actual personal contact information.
-
-### 11.3 Layout
-
-The contact information should be grouped together and horizontally centered within the main content area.
-
-The page should remain minimal and should fit comfortably within the viewport.
-
-A contact form is not required.
-
-## 12. Shared Page Behavior
-
-All pages should maintain the same global website structure.
+## 14. Shared page behaviour
 
 When navigating between pages:
 
-- My name should remain in the top-left corner.
-- The navigation should remain in its designated position.
-- The selected theme should remain unchanged.
-- The active navigation item should update appropriately.
-- The main content should change to reflect the selected page.
-- Content should not overlap the navigation.
-- The website should not introduce unnecessary layout shifts.
+- the name and navigation stay in place;
+- the theme and menu state are unchanged;
+- the active navigation item updates;
+- only the content changes;
+- nothing overlaps the navigation;
+- there are no unnecessary layout shifts.
 
-The navigation menu's visibility should not be unnecessarily reset when switching pages.
+Transitions, if any, are brief and understated.
 
-## 13. Responsive Layout
+## 15. Responsive layout
 
-The website should account for different viewport dimensions.
-
-The primary desktop layout should establish the intended relationship between the top-left name, vertically centered navigation, and horizontally centered main content.
+The desktop layout defines the intended relationship between the top-left name, the vertically centred navigation and the centred content.
 
 On smaller screens:
 
-- Text should remain readable.
-- Navigation should remain accessible.
-- Content should not overlap.
-- The theme switch should remain accessible.
-- Important content should not be clipped or hidden.
-- Content areas should remain usable.
+- text remains readable;
+- the navigation and theme switch remain accessible;
+- content does not overlap or get clipped;
+- the artwork recedes further so it never harms readability.
 
-The exact mobile-specific navigation and layout behavior will be determined separately.
+The current small-screen layout moves the navigation into a row beneath the name. A dedicated mobile design is still open.
 
-Do not compromise readability merely to force every piece of content into a small viewport.
+## 16. Accessibility
 
-## 14. Accessibility and Usability
+- The name toggle, navigation, experience entries, back control and theme switch are all keyboard-accessible and have visible focus states.
+- Text has sufficient contrast in both themes.
+- The current page, the menu state and the open experience are understandable.
+- Hidden navigation does not interfere with interaction.
+- The artwork is hidden from assistive technology and ignores the pointer.
+- Motion is reduced or removed when the visitor prefers reduced motion.
 
-- The name-based navigation toggle should be keyboard accessible.
-- Navigation items should support keyboard interaction.
-- The theme switch should be keyboard accessible.
-- Text should have sufficient contrast in both themes.
-- Interactive elements should have identifiable focus states.
-- Scrollable content areas should remain accessible.
-- The current page and menu state should be understandable.
-- Hidden navigation items should not interfere with normal interaction.
+## 17. Placeholder content
 
-## 15. Visual Direction and Scope Exclusions
+- Personal information uses bracketed templates. Experiences and projects are fictional samples marked as such.
+- Do not assume real achievements, affiliations or qualifications.
+- All content lives in one place so it is easy to find and replace (see `README.md`).
 
-Version 1 should remain intentionally barebones.
+## 18. Maintainability
 
-Do not introduce:
+- Content, reusable site elements and decorative artwork are kept clearly separate. The visual identity can evolve without touching content or navigation.
+- Follow the existing conventions. Add new patterns or dependencies only when they bring meaningful benefit, and avoid over-engineering.
+- Keep the documentation (`SPEC.md`, `CLAUDE.md`, `README.md`, `docs/design.md`) consistent with the implementation, and clearly distinguish implemented features from planned ones.
 
-- ASCII-inspired artwork
-- Data science or machine learning illustrations
-- Botanical visual elements
-- Decorative animations
-- Animated backgrounds
-- Particle effects
-- Three-dimensional elements
-- Complex page transitions
-- Custom cursor effects
-- Excessive card-based layouts
-- Elaborate timelines
-- Gradients or unnecessary visual effects
-- Additional primary pages
+## 19. Out of scope (current version)
 
-These elements may be explored in future versions but are outside the current scope.
+- Additional primary pages or sections.
+- Decorative or animated backgrounds beyond the static artwork.
+- Particle effects, 3D, custom cursors, or complex or flashy page transitions.
+- Card-heavy layouts, elaborate timelines, gradients or glow effects.
+- Generative or interactive artwork, artwork animation, per-entry visual identities, project demos, and project detail views.
 
-The website should prioritize establishing a usable layout over developing a distinctive artistic identity.
+Future possibilities are listed in `docs/design.md` → *Future directions*. They are exploratory, not requirements.
 
-## 16. Placeholder Content Guidelines
+## 20. Decisions left open
 
-The website is a prototype rather than a finalized representation of my background.
+- Initial navigation visibility.
+- Theme preference persistence.
+- Final mobile-specific layout.
+- Exact palettes, sizes and spacing; these are refined as tokens in `styles.css`.
+- Final personal information, experiences, projects and contact details.
+- The future evolution of the artwork.
 
-- Use templates for personal information.
-- Generate mock experiences.
-- Generate mock projects.
-- Use placeholder contact information.
-- Do not assume actual personal achievements, affiliations, or qualifications.
-- Make placeholder content easy to identify and replace.
-- Include enough sample content to evaluate spacing, typography, scrolling, and layout consistency.
+## 21. Acceptance criteria (V2)
 
-The mock content exists to demonstrate what the website could look like once actual information is added.
-
-## 17. V1 Acceptance Criteria
-
-Version 1 is complete when:
-
-- My name appears in the top-left corner across all pages.
-- Clicking my name toggles the navigation menu.
-- The navigation items are vertically arranged.
-- The navigation group is vertically centered on the left side.
-- Home, Experiences, Projects, and Contact are accessible.
-- The currently selected page is identifiable.
-- Primary page content is horizontally centered.
-- The expanded navigation does not overlap page content.
-- Opening and closing the navigation does not introduce distracting layout shifts.
-- Both light and dark themes are functional.
-- A theme switch is available across all pages.
-- The Home page contains basic professional-profile templates.
-- The Experiences page contains mock experience entries.
-- The Projects page contains mock project entries.
-- The Contact page contains placeholder contact information.
-- Experiences and Projects support vertical content scrolling.
-- The overall website layout remains fixed during content scrolling.
-- All pages maintain a consistent, minimal appearance.
-- No unnecessary decorative or experimental visual elements have been introduced.
-
-## 18. Decisions Intentionally Left Open
-
-- Exact color palettes
-- Typography
-- Font sizes and weights
-- Navigation spacing
-- Main content width
-- Exact vertical positioning of page content
-- Initial navigation visibility
-- Theme switch placement and appearance
-- Theme preference persistence
-- Mobile-specific layout
-- Final personal information
-- Final experience content
-- Final project content
-- Future artistic direction
-
-These decisions should remain flexible during Version 1.
-
-## 19. Implementation Independence
-
-This specification describes the desired website appearance, structure, functionality, and behavior.
-
-It does not prescribe a particular framework, programming language, library, styling system, hosting provider, or technical architecture.
-
-Implementation decisions are left to the developer.
-
-Where a visual decision has not been explicitly specified, use a simple and restrained default suitable for an initial prototype.
-
-Avoid introducing additional features or unnecessary complexity beyond the requirements of this specification.
+1. The name is in the top-left on all pages, set in IBM Plex Sans and larger than the navigation, and clicking it toggles the navigation.
+2. The navigation is vertical, centred on the left, never overlaps content, and toggling it causes no layout shift.
+3. All four pages are reachable, the current page is identifiable, and the content is horizontally centred.
+4. IBM Plex Sans and IBM Plex Mono load and are applied per §7.
+5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
+6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
+7. Lists and detail views scroll inside the content area while the global layout stays fixed.
+8. The background artwork appears on every page in both themes, stays in negative space, and doesn't obstruct content or interaction.
+9. Both themes are intentionally designed, functional and readable.
+10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
+11. The documentation matches the implementation.
