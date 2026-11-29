@@ -22,7 +22,6 @@
   --rule: #2c2c2c;
   --focus: #e8e8e6;
   --art-opacity: 1;
-  --land-mask: 0.62;        /* how much the landscape thins behind the text column */
   color-scheme: dark;
 }
 
@@ -35,7 +34,6 @@
   --rule: #dcd8cd;
   --focus: #1d201c;
   --art-opacity: 1;
-  --land-mask: 0.6;
   color-scheme: light;
 }
 

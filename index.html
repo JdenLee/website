@@ -10,12 +10,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script src="content.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/delaunator@5.0.1/delaunator.min.js" defer></script>
+  <script src="scenes.js" defer></script>
   <script src="art.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="site">
-    <!-- Decorative background artwork, drawn by art.js. Never interactive. -->
+    <!-- Wireframe environments (scenes.js + art.js). Decorative, never interactive. -->
     <div class="art" id="art" aria-hidden="true"></div>
 
     <header class="identity">

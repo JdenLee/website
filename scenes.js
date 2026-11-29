@@ -12,8 +12,11 @@
  *   - edge intensity: crease angle between adjacent faces (Blender-like
  *     feature edges) + fog toward the background colour for depth
  *
- * window.Wire = { ENVS, build(id, aspect) -> env, PALETTE }
- * env = { cam, fog, lines: [[ax,ay,az,bx,by,bz,colorKey,intensity]], refl: [...same], occ: Float32Array (triangles) }
+ * Used by art.js (the site background) and studio/wire.html (standalone viewer).
+ *
+ * window.Wire = { ENVS, build(id) -> env, PALETTE }
+ * env = { cam, fog, lines: [[ax,ay,az,bx,by,bz,colorKey,intensity,tag]], refl: [...], occ: [triangle coords], occTag: [tag per triangle], amp(x,y,z) }
+ * tags: 0 static · 2 water reflection (ripples) · 3 boat (drifts). amp(x,y,z) = ambient wave amplitude at a world point.
  */
 (function () {
   'use strict';
@@ -58,7 +61,7 @@
 
   function Builder(cam, aspect, seed) {
     this.cam = cam; this.aspect = aspect; this.rand = rng(seed);
-    this.lines = []; this.refl = []; this.occ = [];
+    this.lines = []; this.refl = []; this.occ = []; this.occTag = []; this.tag = 0;
     this.tanH = Math.tan(cam.fov * Math.PI / 360);
   }
   var B = Builder.prototype;
@@ -68,13 +71,13 @@
     var c = this.cam.pos;
     return [c[0] + (sx - 0.5) * 2 * this.tanH * (16 / 9) * depth, c[1] + (0.5 - sy) * 2 * this.tanH * depth, c[2] - depth];
   };
-  B.seg = function (a, b, c, i) { this.lines.push([a[0], a[1], a[2], b[0], b[1], b[2], c, i]); };
-  B.rseg = function (a, b, c, i) { this.refl.push([a[0], a[1], a[2], b[0], b[1], b[2], c, i]); };
+  B.seg = function (a, b, c, i) { this.lines.push([a[0], a[1], a[2], b[0], b[1], b[2], c, i, this.tag]); };
+  B.rseg = function (a, b, c, i) { this.refl.push([a[0], a[1], a[2], b[0], b[1], b[2], c, i, this.tag === 3 ? 3 : 2]); };
   B.poly = function (pts, c, i, closed) {
     for (var k = 1; k < pts.length; k++) this.seg(pts[k - 1], pts[k], c, i);
     if (closed) this.seg(pts[pts.length - 1], pts[0], c, i);
   };
-  B.tri = function (a, b, c) { this.occ.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); };
+  B.tri = function (a, b, c) { this.occ.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); this.occTag.push(this.tag); };
   B.quad = function (a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); };
   B.fan = function (pts) { for (var k = 1; k < pts.length - 1; k++) this.tri(pts[0], pts[k], pts[k + 1]); };
 
@@ -274,7 +277,8 @@
         return slope > 0.5 ? 'ridge' : 'rock';
       }
     });
-    return { cam: cam, fog: [30, 330], lines: b.lines, refl: b.refl, occ: b.occ };
+    var amp = function (x, y, z) { var d = cam.pos[2] - z; return d < 75 && y < 8 ? 0.06 + 0.4 * (1 - d / 75) : y > snowY ? 0.05 : 0; };
+    return { cam: cam, fog: [30, 330], lines: b.lines, refl: b.refl, occ: b.occ, occTag: b.occTag, amp: amp };
   }
 
   // EXPERIENCES — Bruges canal ---------------------------------------------------
@@ -355,7 +359,8 @@
       var wz = 20 - Math.pow(b.rand(), 1.2) * 60, wx = b.r(-CW, CW), wl = b.r(0.8, 4);
       b.rseg([wx, 0, wz], [Math.min(CW - 0.2, wx + wl), 0, wz], 'water', 0.28);
     }
-    // the boat
+    // the boat (tag 3: drifts as a group)
+    b.tag = 3;
     var bxp = 3.8, bzp = 4, hull = [], keel = [];
     for (k = 0; k <= 8; k++) {
       var a = Math.PI * 2 * k / 8, rx = 1.1, rz = 3.2;
@@ -370,6 +375,7 @@
     [0, 1, 7, 3, 4, 5].forEach(function (j, i) { b.seg(hull[j], keel[[1, 1, 2, 0, 3, 3][i]], 'ochre', 0.45); });
     b.fan(hull);
     hull.forEach(function (p, i) { if (i < 8) b.rseg([p[0], -p[1] + 0.05, p[2]], [hull[i + 1][0], -hull[i + 1][1] + 0.05, hull[i + 1][2]], 'ochre', 0.25); });
+    b.tag = 0;
     // bare tree, left foreground
     (function tree(p, ang, yaw, len, d) {
       var q = [p[0] + Math.cos(yaw) * Math.sin(ang) * len, p[1] + Math.cos(ang) * len, p[2] + Math.sin(yaw) * Math.sin(ang) * len];
@@ -392,7 +398,7 @@
         }
       }
     });
-    return { cam: cam, fog: [14, 140], lines: b.lines, refl: b.refl, occ: b.occ };
+    return { cam: cam, fog: [14, 140], lines: b.lines, refl: b.refl, occ: b.occ, occTag: b.occTag, amp: function () { return 0; } };
   }
 
   // PROJECTS — Crater Lake ------------------------------------------------------
@@ -443,7 +449,8 @@
       var side = k % 2 ? 1 : -1, tz = b.r(-28, -14), tx = side * b.r(22, 48);
       b.conifer([tx, h(tx, tz), tz], b.r(2.5, 5.5), 'sage', 0.6);
     }
-    return { cam: cam, fog: [20, 260], lines: b.lines, refl: b.refl, occ: b.occ };
+    var amp = function (x, y, z) { var d = cam.pos[2] - z; if (Math.hypot(x - island.x, (z - island.z) * 1.3) < island.r * 1.1) return 0; return d < 75 ? 0.08 + 0.4 * (1 - d / 75) : Math.abs(y) < 0.6 ? 0.06 : 0; };
+    return { cam: cam, fog: [20, 260], lines: b.lines, refl: b.refl, occ: b.occ, occTag: b.occTag, amp: amp };
   }
 
   // CONTACT — Matterhorn above Zermatt ------------------------------------------
@@ -502,9 +509,10 @@
     b.poly([[cp[0] - tw2, cy, cp[2]], [cp[0] - tw2, cy + 3, cp[2]], [cp[0] + tw2, cy + 3, cp[2]], [cp[0] + tw2, cy, cp[2]]], 'stone', 0.8);
     b.poly([[cp[0] - tw2 - 0.1, cy + 3, cp[2]], [cp[0], cy + 4.8, cp[2]], [cp[0] + tw2 + 0.1, cy + 3, cp[2]]], 'stone', 0.85);
     b.quad([cp[0] - tw2, cy, cp[2]], [cp[0] + tw2, cy, cp[2]], [cp[0] + tw2, cy + 3, cp[2]], [cp[0] - tw2, cy + 3, cp[2]]);
-    return { cam: cam, fog: [40, 520], lines: b.lines, refl: b.refl, occ: b.occ };
+    var amp = function (x, y, z) { var d = cam.pos[2] - z; return d < 70 ? 0.05 + 0.4 * (1 - d / 70) : matter(x, z) > 10 ? 0.06 : 0; };
+    return { cam: cam, fog: [40, 520], lines: b.lines, refl: b.refl, occ: b.occ, occTag: b.occTag, amp: amp };
   }
 
   var ENVS = { home: home, experiences: bruges, projects: crater, contact: matterhorn };
-  window.Wire = { ENVS: ENVS, PALETTE: PALETTE, build: function (id, aspect) { return ENVS[id](aspect || 16 / 9); } };
+  window.Wire = { ENVS: ENVS, PALETTE: PALETTE, build: function (id) { return ENVS[id](16 / 9); } };
 })();

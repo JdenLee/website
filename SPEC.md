@@ -2,7 +2,7 @@
 
 This document is the source of truth for the website's intended design, behaviour and user experience. It describes *what* the site must accomplish; implementation choices are left to the developer unless stated. Visual identity details and design rationale are in `docs/design.md`.
 
-**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the continuous computational landscapes background.
+**Status:** V2 implemented. V1 established layout and navigation. V2 added the typography, the Experiences list/detail redesign and the continuous wireframe environments background.
 
 ## 1. Overview
 
@@ -12,9 +12,9 @@ The intended result balances three things:
 
 - a professional personal portfolio,
 - a minimalist editorial website,
-- a subtle computational art piece.
+- a subtle, interactive wireframe world.
 
-**Design direction:** minimalistic, modern, understated and subtly computational. Its artistic identity comes from the meeting of nature, data science and machine learning ("computational naturalism").
+**Design direction:** minimalistic, modern and understated, set within low-poly wireframe memories of four places.
 
 Placeholder and mock content is used wherever real personal information has not been provided.
 
@@ -72,7 +72,7 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 ## 7. Typography
 
 - **IBM Plex Sans** (primary): the name, page headings, navigation, organisation and project names, body text and general content.
-- **IBM Plex Mono** (selective): dates, entry numbers, metadata, secondary labels, and the computational and mathematical elements of the artwork.
+- **IBM Plex Mono** (selective): dates, entry numbers, metadata, secondary labels.
 - The typography should feel modern, refined, slightly technical and distinctive, without resembling a terminal or code editor.
 - Text is slightly heavier than the regular weight for presence, but never heavy or bold. Hierarchy comes from size, weight, spacing and contrast.
 
@@ -88,57 +88,44 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 - The artwork keeps its subtlety and character in both themes.
 - Readability, hierarchy and navigation clarity are consistent across themes.
 
-> **Direction change (in progress):** the background is being replaced by four low-poly wireframe environments (see `CLAUDE.md` → *Artwork direction* and `docs/references/*.png`). They are wires only, sparse and art-directed, with faded natural wire colours, persistent 3D geometry, subtle looping vertex animation, and geometric morph transitions between any two pages that can be interrupted and redirected. Content stays centred. Requirements in §9 below about graphs, scatterplots, histograms, ASCII and doodles are **superseded**; §9 will be rewritten when the wireframe system is integrated.
+## 9. Background — continuous wireframe environments
 
-## 9. Background — continuous computational landscapes
+**Visual benchmark:** `docs/references/home-swiss-alps.png`, `experiences-bruges.png`, `projects-crater-lake.png`, `contact-matterhorn.png`. These are the only artwork references.
 
-Visual reference: `docs/reference.png`. It is the primary benchmark for composition, line weight, density, colour and the transition storyboard.
+The site sits inside one persistent, interconnected wireframe world: minimalist, low-poly, Blender-style wireframe environments. Each page is a different place, and navigating transforms one into the next.
 
-**Approach: artwork first, computation second.** Scenes are rebuilt one at a time from traced photographs in standalone studies (`studio/`), and integrated only after approval. See `docs/design.md` → *Scene studio*. Major forms (silhouettes, rooflines, bridge, island, the Matterhorn) are deliberately designed (hand-placed geometry) and then expressed as computational primitives. Procedural generation adds only secondary texture. Each scene frames the centred content from both sides. The detail level is moderate: recognisable, graph-focused, slightly irregular, with selective detail and empty space; never photorealistic, dense wireframe or AI-polished. A small place caption sits bottom-left (e.g. "Home —— Alpine Valley").
-
-The whole site sits inside one continuous computational environment. Each page is a different place and personal memory, and navigating transforms one place into the next. The foreground stays simple and professional; the background is where the artistic experimentation happens.
-
-### 9.1 Shared identity
-
-- **Built from computation.** Every place is built from computational structures: line graphs and data points, scatter, bars, histograms, distributions, contours, meshes, signals, matrices, dashed paths, sparse ASCII. They are used *purposefully* (ridges as line graphs, facades as bars and matrices, water as signals and mirrored data), never as random symbols sprinkled on top.
-- **Detailed but calm.** Intricate enough to reward close looking: recognisable features, secondary structures, textures, reflections, density variation. The composition stays calm and the presentation understated.
-- **Handcrafted feel.** Irregular linework, uneven sampling, stray points and asymmetry. Avoid simplified silhouettes, sine-wave mountains, mechanical uniformity, a polished AI-generated look, cyberpunk or dashboard aesthetics, neon and glow.
-- **Colour.** Faded natural colours that stay clearly distinguishable (sage, dusty blue, lavender, ivory, muted gold, slate, moss, desaturated teal), with each place having its own character. The art must not be so faint that detail and colour disappear. Readability comes from composition, selective fading and negative space, not from fading the whole artwork.
+### 9.1 Visual language
+- **Wires only.** The scenery consists solely of visible edges. No filled or shaded surfaces, painted snow or water, photographic textures, dots, particles, histograms, distributions, symbols, ASCII, neon or glow. Colour exists only in the wires.
+- **Sparse and art-directed.** Larger polygons describe broad surfaces; selectively smaller ones describe ridges and architecture. Density varies naturally, with plenty of empty space. Never a dense CAD or engineering mesh.
+- **Real geometry.** Scenes are three-dimensional geometry whose vertices and edges the animation system can manipulate. They are not static images.
+- **Palette.** Faded natural wire colours: slate blue and blue-grey for rock; warm grey and ivory for snow and ridges; sage and olive for vegetation; ochre, gold and lavender for architecture. Depth is shown through wire intensity and fog. The wires are subtle but clearly visible.
 
 ### 9.2 Places
+- **Home: Swiss Alpine valley.** Overlapping, irregular Alpine ranges around a deep central valley, distant peaks and a sloping green foreground meadow.
+- **Experiences: Bruges canal.** Canal-side houses with stepped and plain gables receding in perspective, the Belfry, a three-arch bridge, a small boat, wire reflections and a bare tree. Opening an experience doesn't reset it.
+- **Projects: Crater Lake.** The caldera enclosing an empty, calm lake, Wizard Island, surrounding walls, foreground terrain and conifers.
+- **Contact: Matterhorn above Zermatt.** An asymmetric Matterhorn with angular faces and ridges, surrounding ranges, and a small village with a church spire on the foreground slope.
 
-- **Home: Swiss Alpine valley.** Based on the owner's photograph. Jagged, overlapping ranges; rocky, layered slopes; snow; a deep central valley; contours; distribution clouds; meadow; a small figure. It is as rich and colourful as the other scenes.
-- **Experiences: Bruges canal.** Recognisably Bruges, not a generic skyline:
-  - narrow medieval houses with stepped and bell gables, detailed windows, the belfry;
-  - a stone bridge, boats, distant spires;
-  - canal reflections as a highlight.
+### 9.3 Ambient animation
+Settled scenes are quietly alive through the geometry itself:
+- small vertex waves through meadows and foregrounds;
+- rippling reflection wires and a drifting boat;
+- slow changes in wire intensity.
 
-  Opening or closing an experience does not reset the scene.
-- **Projects: Crater Lake.** The volcanic caldera, sheer walls, an expansive calm deep-blue lake, Wizard Island, reflections and forested rims. It must not read as a generic mountain lake.
-- **Contact: the Matterhorn above Zermatt.** An immediately recognisable Matterhorn silhouette (not a generic triangle) with detailed faces, ridges and snow. Below it, the small-scale village: chalets, a church tower, warm lights, meadow.
+The motion is continuous, temporally coherent and doesn't visibly loop. Buildings and silhouettes stay structurally stable, and not everything moves.
 
-### 9.3 Transitions
-
-- **Same material.** The four places are states of one system. On navigation the current scene computationally reorganises into the destination, following the reference storyboard (`docs/reference.png`): extract and abstract → computational morph (a ribbon of flowing curves, points and a histogram) → reconstruct → arrival. The background never blanks or restarts. Crossfades and image switching are not the mechanism.
-- **Any pair.** Any page transitions directly to any other (all 12 directions), with no intermediate scenes.
-- **Redirects.** Navigating mid-transition redirects smoothly from the current in-between state, without snapping, flashing or accumulating work. Browser back and forward behave the same way.
-- **Feel.** Movement propagates through the composition (sweep, depth, vertex by vertex) with momentum and resolution. The navigation, name, theme toggle and content stay stable, and transitions never block or delay content.
-- **Avoid:** explosive particles, generic dissolves, glitches, zooms, flashing, long loading-like sequences.
-
-### 9.4 Ambient
-
-Once settled, animate the data, not the illustration: ridge values, water signals and reflections, boat positions, lights and snow, cloud distributions. The motion is slow, temporally coherent and non-looping, and the scenery stays structurally stable. It is barely noticeable while reading. Not everything moves.
+### 9.4 Transitions
+- **Geometric transformation.** Navigation reorganises the current wireframe into the destination: wires stretch, sweep and redirect through space, the mesh opens up mid-flight, and colours migrate. It is wireframe-only throughout. It is not a crossfade, an image swap, a slide, a blank frame or particles.
+- **Any pair.** All 12 page-to-page directions transform directly, with no intermediate scenes.
+- **Interruptions.** Navigating mid-transition redirects from the current in-between state, with no snapping or restarting. Back and forward behave the same way. The foreground never waits for the background.
 
 ### 9.5 Integration, themes and accessibility
-
-- The landscape fills the whole viewport with no container or edges, and blends into the page background.
-- **Themes:** dark is faded computational art on a charcoal canvas; light is scientific sketches on paper. Both keep meaningful colour and visibility, and neither is an inversion of the other. Switching themes, even mid-transition, preserves the scene and its animation state.
-- **Interaction:** the art never intercepts pointer input or affects scrolling, and adds no layout shift.
-- **Responsiveness:** smaller screens get adapted density and composition, not removed artistry.
-- **Reduced motion:** a still scene per page with instant switching.
-- **Performance:** frame rate capped, paused when hidden, no accumulated work.
-
-Construction details and the tuning guide live in `docs/design.md`.
+- The scenery fills the whole viewport behind the centred content. There are no frames, panels or opaque overlays; readability comes from composition and restrained wire intensity.
+- **Themes:** dark is wireframes on charcoal; light is delicate technical sketches on paper. The geometry is the same in both, and the colours are adapted rather than inverted. Switching themes, even mid-transition, keeps the scene and animation state.
+- **Interaction:** the art never intercepts pointer input or affects scrolling.
+- **Narrow screens:** the camera widens so each scene's subject stays in frame.
+- **Reduced motion:** still scenes and instant page switches.
+- **Performance:** frame rate capped. Without WebGL the site still works, with a plain background.
 
 ## 10. Home page
 
@@ -255,7 +242,7 @@ The current small-screen layout moves the navigation into a row beneath the name
 ## 19. Out of scope (current version)
 
 - Additional primary pages or sections.
-- Background effects beyond the landscapes in §9.
+- Background effects beyond the wireframe environments in §9.
 - Particle effects, 3D, custom cursors, or complex or flashy page transitions.
 - Card-heavy layouts, elaborate timelines, gradients or glow effects.
 - Interactive artwork, per-entry visual identities, project demos, and project detail views.
@@ -280,7 +267,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. Each page shows its place (Alps, Bruges, Crater Lake, Matterhorn) in both themes, with visible colour and detail and readable foreground. Any page-to-page navigation transforms the current scene into the destination continuously, redirects are handled mid-transition, ambient motion animates the data, and reduced motion gets still scenes.
+8. Each page shows its wireframe place (Alps, Bruges, Crater Lake, Matterhorn), wires only, in both themes, with a readable foreground. Any page-to-page navigation geometrically transforms the scene, redirects are handled mid-transition, ambient motion moves the geometry, and reduced motion gets still scenes.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.
