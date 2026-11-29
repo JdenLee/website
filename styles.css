@@ -1,0 +1,255 @@
+/* ---------- Theme tokens ---------- */
+:root {
+  --nav-width: 12rem;      /* space always reserved for the left navigation */
+  --header-height: 4.5rem; /* space reserved for name + theme switch */
+  --gutter: 2rem;
+  --content-width: 38rem;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #161616;
+  --text: #e6e6e6;
+  --muted: #9a9a9a;
+  --subtle: #2c2c2c;
+  --focus: #e6e6e6;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #fafafa;
+  --text: #1c1c1c;
+  --muted: #5f5f5f;
+  --subtle: #e2e2e2;
+  --focus: #1c1c1c;
+  color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden; /* the site itself never scrolls; only <main> does */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-underline-offset: 0.2em; }
+a:hover { color: var(--muted); }
+
+h1, h2, p, ul, ol, dl, dd { margin: 0; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Global layout ---------- */
+.site {
+  position: fixed;
+  inset: 0;
+}
+
+.identity {
+  position: absolute;
+  top: 1.5rem;
+  left: var(--gutter);
+  z-index: 2;
+}
+
+.name-toggle {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 1.5rem;
+  right: var(--gutter);
+  z-index: 2;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.theme-toggle:hover { color: var(--text); }
+
+/* Navigation: vertically centered on the left, inside its reserved column */
+.primary-nav {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  transform: translateY(-50%);
+  width: calc(var(--nav-width) - var(--gutter));
+  z-index: 1;
+}
+
+.primary-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.primary-nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.primary-nav a:hover { color: var(--text); }
+.primary-nav a[aria-current="page"] {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Collapsed: hidden from view, pointer, keyboard and screen readers */
+.nav-collapsed .primary-nav { visibility: hidden; }
+
+/* Main content: occupies everything outside the reserved nav column and
+   header band. The column is reserved regardless of nav state, so toggling
+   the nav never moves content. */
+.content {
+  position: absolute;
+  top: var(--header-height);
+  bottom: 0;
+  left: var(--nav-width);
+  right: var(--nav-width); /* symmetric so content is centered in the viewport */
+  overflow-y: auto;
+  outline: none;
+}
+
+.page {
+  min-height: 100%;
+  padding: 1.5rem var(--gutter) 4rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Home and Contact sit balanced in the viewport */
+.page--centered {
+  align-items: center;
+  padding-bottom: calc(var(--header-height) + 1.5rem);
+}
+
+.page[hidden] { display: none; }
+
+.inner {
+  width: 100%;
+  max-width: var(--content-width);
+}
+
+/* ---------- Typography ---------- */
+.profile-name {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.profile-headline { margin-top: 0.25rem; font-size: 1.1rem; }
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.inner > h2 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 2rem 0 0.4rem;
+}
+
+.muted { color: var(--muted); }
+.note { color: var(--muted); font-size: 0.875rem; }
+
+/* ---------- Experience / project entries ---------- */
+.entries {
+  list-style: none;
+  padding: 0;
+  margin-top: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+
+.entry-title { font-size: 1.05rem; font-weight: 600; }
+.entry-date { color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
+.entry-meta { color: var(--muted); font-size: 0.925rem; margin-bottom: 0.5rem; }
+
+.entry-points {
+  margin-top: 0.5rem;
+  padding-left: 1.1rem;
+}
+.entry-points li + li { margin-top: 0.2rem; }
+
+.entry-links { margin-top: 0.5rem; font-size: 0.925rem; }
+
+/* ---------- Contact ---------- */
+.contact-list { margin-top: 2rem; display: grid; gap: 1rem; }
+.contact-list > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+.contact-list dt { color: var(--muted); }
+.contact-list dd { overflow-wrap: anywhere; }
+
+/* ---------- Medium screens: drop the symmetric right reservation ---------- */
+@media (max-width: 1100px) {
+  .content { right: 0; }
+}
+
+/* ---------- Small screens: nav moves into the header band ---------- */
+@media (max-width: 720px) {
+  :root {
+    --gutter: 1.25rem;
+    --header-height: 6.5rem;
+  }
+
+  .primary-nav {
+    top: 3.75rem;
+    transform: none;
+    width: auto;
+    right: var(--gutter);
+  }
+  .primary-nav ul { flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+
+  .content { left: 0; right: 0; }
+
+  .page--centered { align-items: flex-start; padding-bottom: 3rem; }
+}
