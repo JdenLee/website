@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Content editor</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <!--
+    Local content editor for content.js — not deployed (.vercelignore).
+    Run a local server in this folder (python3 -m http.server 8000) and open
+    http://localhost:8000/editor.html. Edit on the left; the real site previews
+    on the right. "Save" writes content.js back into the folder (Chrome/Edge);
+    other browsers download the file instead.
+  -->
+  <style>
+    :root {
+      --bg: #f1efe8; --panel: #faf9f5; --ink: #202420; --ink-2: #383e37; --muted: #6a7166;
+      --rule: #dcd8cd; --accent: #2f5d50; --danger: #9a3b2e;
+      --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+    body { display: grid; grid-template-columns: minmax(360px, 520px) 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+    header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--panel); }
+    header h1 { font-size: 15px; font-weight: 600; margin: 0 8px 0 0; }
+    .status { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: auto; }
+    .status.dirty { color: var(--danger); }
+    button { font: inherit; border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    button:hover { border-color: var(--ink-2); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.small { padding: 2px 8px; font-size: 12px; }
+    button.danger { color: var(--danger); }
+    nav.tabs { display: flex; gap: 2px; padding: 10px 16px 0; border-bottom: 1px solid var(--rule); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+    nav.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 10px; color: var(--muted); }
+    nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+    #form { overflow-y: auto; border-right: 1px solid var(--rule); background: var(--panel); }
+    #fields { padding: 16px; }
+    label { display: block; margin: 0 0 12px; }
+    label > span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    label small { font-family: var(--sans); color: var(--muted); }
+    input, textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 7px 9px; }
+    input:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+    .card { border: 1px solid var(--rule); border-radius: 8px; background: #fff; margin-bottom: 10px; }
+    .card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+    .card > summary::-webkit-details-marker { display: none; }
+    .card > summary .idx { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .card > summary .title { font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card[open] > summary { border-bottom: 1px solid var(--rule); }
+    .card .body { padding: 12px; }
+    .row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .row input { flex: 1; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 0 0 14px; line-height: 1.5; }
+    .section-title { font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 18px 0 8px; }
+    #preview { display: flex; flex-direction: column; min-width: 0; }
+    .preview-bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .preview-bar button { padding: 3px 9px; font-size: 12px; }
+    .preview-bar button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .frame-wrap { flex: 1; display: grid; place-items: center; background: #e6e3da; overflow: hidden; }
+    iframe { border: 0; width: 100%; height: 100%; background: #171717; }
+    iframe.phone { width: 390px; height: min(844px, 100%); box-shadow: 0 0 0 1px var(--rule); }
+    .banner { grid-column: 1 / -1; background: #fff4d6; color: #5c4400; padding: 10px 16px; border-bottom: 1px solid #ead9a0; display: none; }
+    .banner code { font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Content editor</h1>
+    <span class="status" id="status">Loaded content.js</span>
+    <button id="undo" title="Discard unsaved changes">Revert</button>
+    <button id="download" title="Download content.js">Download</button>
+    <button id="save" class="primary" title="Write content.js into the site folder">Save to content.js</button>
+  </header>
+
+  <section id="form">
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div id="fields"></div>
+  </section>
+
+  <section id="preview">
+    <div class="preview-bar">
+      <span>Live preview</span>
+      <button id="desk" aria-pressed="true">Desktop</button>
+      <button id="phone" aria-pressed="false">Phone</button>
+      <button id="theme">Toggle theme</button>
+    </div>
+    <div class="frame-wrap"><iframe id="frame" src="index.html#home" title="Site preview"></iframe></div>
+  </section>
+
+  <script src="content.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ------------------------------------------------------------------ state
+    var original = JSON.parse(JSON.stringify(window.SITE));
+    var data = JSON.parse(JSON.stringify(window.SITE));
+    var dirty = false, fileHandle = null, tab = 'profile';
+    var $ = function (id) { return document.getElementById(id); };
+    var frame = $('frame');
+
+    if (location.protocol === 'file:') {
+      var b = document.createElement('div');
+      b.className = 'banner'; b.style.display = 'block';
+      b.innerHTML = 'The live preview needs a local server. In this folder run <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/editor.html</code>. Editing and saving still work here.';
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+
+    // ------------------------------------------------------------------ helpers
+    function el(tag, attrs, children) {
+      var n = document.createElement(tag);
+      for (var k in attrs || {}) {
+        if (k === 'text') n.textContent = attrs[k];
+        else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+        else n.setAttribute(k, attrs[k]);
+      }
+      (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+      return n;
+    }
+    function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-') || 'item'; }
+    function changed(page) {
+      dirty = true; setStatus();
+      preview(page);
+    }
+    function setStatus(msg) {
+      var s = $('status');
+      s.textContent = msg || (dirty ? 'Unsaved changes' : 'All changes saved');
+      s.classList.toggle('dirty', !msg && dirty);
+    }
+
+    // A text field bound to obj[key]. multiline: textarea. list: one item per line.
+    function field(labelText, obj, key, opts) {
+      opts = opts || {};
+      var val = obj[key];
+      var input = opts.multiline || opts.list ? el('textarea', { rows: opts.rows || 3 }) : el('input', { type: 'text' });
+      input.value = opts.list ? (val || []).join('\n') : (val == null ? '' : val);
+      input.addEventListener('input', function () {
+        obj[key] = opts.list ? input.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) : input.value;
+        if (opts.onchange) opts.onchange(input.value);
+        changed(opts.page);
+      });
+      return el('label', {}, [el('span', {}, [labelText, opts.note ? el('small', { text: ' — ' + opts.note }) : null]), input]);
+    }
+
+    // Editable list of { label, href } links.
+    function links(obj, key, page, labelKey, hrefKey) {
+      labelKey = labelKey || 'label'; hrefKey = hrefKey || 'href';
+      obj[key] = obj[key] || [];
+      var box = el('div');
+      function draw() {
+        box.innerHTML = '';
+        obj[key].forEach(function (l, i) {
+          var a = el('input', { type: 'text', placeholder: 'Label' }); a.value = l[labelKey] || '';
+          var h = el('input', { type: 'text', placeholder: 'https://… or mailto:… or #' }); h.value = l[hrefKey] || '';
+          a.addEventListener('input', function () { l[labelKey] = a.value; changed(page); });
+          h.addEventListener('input', function () { l[hrefKey] = h.value; changed(page); });
+          box.appendChild(el('div', { class: 'row' }, [a, h, el('button', { class: 'small danger', title: 'Remove', onclick: function () { obj[key].splice(i, 1); draw(); changed(page); } }, ['×'])]));
+        });
+        box.appendChild(el('button', { class: 'small', onclick: function () { var n = {}; n[labelKey] = ''; n[hrefKey] = '#'; obj[key].push(n); draw(); changed(page); } }, ['+ Add link']));
+      }
+      draw();
+      return box;
+    }
+
+    // Collapsible card list with add / remove / reorder.
+    function cards(list, titleOf, bodyOf, make, page, hashOf) {
+      var box = el('div');
+      function draw(openIndex) {
+        box.innerHTML = '';
+        list.forEach(function (item, i) {
+          var title = el('span', { class: 'title', text: titleOf(item) || '(untitled)' });
+          var d = el('details', { class: 'card' }, [
+            el('summary', {}, [
+              el('span', { class: 'idx', text: String(i + 1).padStart(2, '0') }), title,
+              el('button', { class: 'small', title: 'Move up', onclick: function (e) { e.preventDefault(); if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(i - 1); changed(page); } } }, ['↑']),
+              el('button', { class: 'small', title: 'Move down', onclick: function (e) { e.preventDefault(); if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); draw(i + 1); changed(page); } } }, ['↓']),
+              el('button', { class: 'small danger', title: 'Delete', onclick: function (e) { e.preventDefault(); if (confirm('Delete "' + (titleOf(item) || 'this item') + '"?')) { list.splice(i, 1); draw(); changed(page); } } }, ['Delete'])
+            ]),
+            el('div', { class: 'body' }, [bodyOf(item, function () { title.textContent = titleOf(item) || '(untitled)'; })])
+          ]);
+          if (i === openIndex) d.open = true;
+          d.addEventListener('toggle', function () { if (d.open && hashOf) preview(hashOf(item)); });
+          box.appendChild(d);
+        });
+        box.appendChild(el('button', { onclick: function () { list.push(make()); draw(list.length - 1); changed(page); } }, ['+ Add']));
+      }
+      draw();
+      return box;
+    }
+
+    // ------------------------------------------------------------------ tabs
+    var TABS = {
+      profile: { label: 'Home', page: 'home', build: function () {
+        var p = data.profile;
+        return [
+          el('p', { class: 'hint', text: 'Your profile on the Home page.' }),
+          field('Name in the top-left corner', data, 'name', { page: 'home' }),
+          field('Full name', p, 'fullName', { page: 'home' }),
+          field('Headline', p, 'headline', { page: 'home' }),
+          el('div', { class: 'grid2' }, [field('University / organization', p, 'organization', { page: 'home' }), field('Field of study', p, 'field', { page: 'home' })]),
+          field('Location', p, 'location', { page: 'home' }),
+          field('About', p, 'about', { multiline: true, rows: 5, page: 'home' }),
+          field('Interests', p, 'interests', { list: true, note: 'one per line', page: 'home' }),
+          el('div', { class: 'section-title', text: 'Links' }), links(p, 'links', 'home')
+        ];
+      } },
+      experiences: { label: 'Experiences', page: 'experiences', build: function () {
+        return [
+          el('p', { class: 'hint', text: 'Shown in this order. Open one to edit it — the preview jumps to its detail page.' }),
+          cards(data.experiences, function (e) { return e.organization; }, function (e, retitle) {
+            return el('div', {}, [
+              field('Organization', e, 'organization', { page: 'experiences/' + e.id, onchange: retitle }),
+              field('Role', e, 'role', { page: 'experiences/' + e.id }),
+              el('div', { class: 'grid2' }, [field('Dates', e, 'dates', { page: 'experiences/' + e.id }), field('Location', e, 'location', { page: 'experiences/' + e.id })]),
+              field('Description', e, 'description', { multiline: true, rows: 4, page: 'experiences/' + e.id }),
+              field('Contributions', e, 'contributions', { list: true, rows: 4, note: 'one per line', page: 'experiences/' + e.id }),
+              field('Skills & subjects', e, 'skills', { list: true, note: 'one per line', page: 'experiences/' + e.id }),
+              el('div', { class: 'section-title', text: 'Links' }), links(e, 'links', 'experiences/' + e.id),
+              field('URL id', e, 'id', { note: 'used in the link #experiences/…', page: 'experiences' })
+            ]);
+          }, function () {
+            var base = 'new-experience', id = base, n = 2;
+            while (data.experiences.some(function (x) { return x.id === id; })) id = base + '-' + n++;
+            return { id: id, organization: 'New organization', role: '', location: '', dates: '', description: '', contributions: [], skills: [], links: [] };
+          }, 'experiences', function (e) { return 'experiences/' + e.id; }),
+          el('div', { class: 'section-title', text: 'Note under the heading' }),
+          field('Sample note', data, 'sampleNote', { note: 'leave empty to hide', page: 'experiences' })
+        ];
+      } },
+      projects: { label: 'Projects', page: 'projects', build: function () {
+        return [
+          el('p', { class: 'hint', text: 'Shown in this order on the Projects page.' }),
+          cards(data.projects, function (p) { return p.name; }, function (p, retitle) {
+            return el('div', {}, [
+              field('Name', p, 'name', { page: 'projects', onchange: retitle }),
+              el('div', { class: 'grid2' }, [field('Category', p, 'category', { page: 'projects' }), field('Date', p, 'date', { page: 'projects' })]),
+              field('Technologies', p, 'technologies', { list: true, note: 'one per line', page: 'projects' }),
+              field('Description', p, 'description', { multiline: true, rows: 4, page: 'projects' }),
+              field('Highlights', p, 'points', { list: true, note: 'optional, one per line', page: 'projects' }),
+              el('div', { class: 'section-title', text: 'Links' }), links(p, 'links', 'projects')
+            ]);
+          }, function () { return { name: 'New project', category: '', technologies: [], date: '', description: '', points: [], links: [] }; }, 'projects', function () { return 'projects'; })
+        ];
+      } },
+      contact: { label: 'Contact', page: 'contact', build: function () {
+        return [
+          el('p', { class: 'hint', text: 'Each row: a label (e.g. Email), the text shown, and where it links (mailto:you@… for email).' }),
+          cards(data.contact, function (c) { return c.label + (c.value ? ' — ' + c.value : ''); }, function (c, retitle) {
+            return el('div', {}, [
+              field('Label', c, 'label', { page: 'contact', onchange: retitle }),
+              field('Shown as', c, 'value', { page: 'contact', onchange: retitle }),
+              field('Link', c, 'href', { page: 'contact', note: 'https://…, mailto:…, or # for none' })
+            ]);
+          }, function () { return { label: 'Link', value: '', href: '#' }; }, 'contact', function () { return 'contact'; })
+        ];
+      } },
+      places: { label: 'Captions', page: 'home', build: function () {
+        data.places = data.places || {};
+        return [
+          el('p', { class: 'hint', text: 'The small caption in the bottom-left corner of each page.' }),
+          field('Home', data.places, 'home', { page: 'home' }),
+          field('Experiences', data.places, 'experiences', { page: 'experiences' }),
+          field('Projects', data.places, 'projects', { page: 'projects' }),
+          field('Contact', data.places, 'contact', { page: 'contact' })
+        ];
+      } }
+    };
+
+    function drawTabs() {
+      var t = $('tabs'); t.innerHTML = '';
+      Object.keys(TABS).forEach(function (k) {
+        t.appendChild(el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: function () { tab = k; drawTabs(); drawFields(); preview(TABS[k].page); } }, [TABS[k].label]));
+      });
+    }
+    function drawFields() {
+      var f = $('fields'); f.innerHTML = '';
+      TABS[tab].build().forEach(function (n) { f.appendChild(n); });
+    }
+
+    // ------------------------------------------------------------------ preview
+    var pending = null;
+    function preview(page) {
+      clearTimeout(pending);
+      pending = setTimeout(function () {
+        try {
+          var w = frame.contentWindow;
+          if (!w || !w.App) return;
+          w.SITE = JSON.parse(JSON.stringify(data));
+          w.App.rerender();
+          if (page && w.location.hash.slice(1) !== page) w.location.hash = page;
+        } catch (e) { /* preview unavailable over file:// */ }
+      }, 120);
+    }
+    frame.addEventListener('load', function () { preview(TABS[tab].page); });
+    $('desk').onclick = function () { frame.classList.remove('phone'); this.setAttribute('aria-pressed', 'true'); $('phone').setAttribute('aria-pressed', 'false'); };
+    $('phone').onclick = function () { frame.classList.add('phone'); this.setAttribute('aria-pressed', 'true'); $('desk').setAttribute('aria-pressed', 'false'); };
+    $('theme').onclick = function () { try { frame.contentWindow.document.getElementById('theme-toggle').click(); } catch (e) {} };
+
+    // ------------------------------------------------------------------ output
+    var HEADER = [
+      '/*',
+      ' * All website content lives here. Edit this file to update personal',
+      ' * information, experiences, projects and contact details — no other file',
+      ' * needs to change. (Tip: editor.html edits this file visually.)',
+      ' *',
+      ' * Bracketed values like "[Full Name]" are placeholders.',
+      ' *',
+      ' * Links: use { label, href }. href "#" marks a placeholder that goes nowhere.',
+      ' */'
+    ].join('\n');
+    var COMMENTS = {
+      name: 'Shown in the top-left corner (the navigation toggle) and the tab title.',
+      places: "The place each page's background shows (caption, bottom-left).",
+      sampleNote: 'Optional line shown under the Experiences / Projects headings.',
+      experiences: 'Listed in this order. `id` becomes the URL: #experiences/<id>'
+    };
+    function q(s) { return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n') + "'"; }
+    function key(k) { return /^[A-Za-z_$][\w$]*$/.test(k) ? k : q(k); }
+    function js(v, ind) {
+      var pad = '  '.repeat(ind), pad1 = '  '.repeat(ind + 1);
+      if (Array.isArray(v)) {
+        if (!v.length) return '[]';
+        if (v.every(function (x) { return typeof x !== 'object'; })) {
+          var one = '[' + v.map(function (x) { return js(x, 0); }).join(', ') + ']';
+          if (one.length + pad.length < 110) return one;
+        }
+        if (v.every(function (x) { return x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length <= 3 && Object.keys(x).every(function (k) { return typeof x[k] !== 'object'; }); })) {
+          return '[\n' + v.map(function (x) { return pad1 + '{ ' + Object.keys(x).map(function (k) { return key(k) + ': ' + js(x[k], 0); }).join(', ') + ' }'; }).join(',\n') + '\n' + pad + ']';
+        }
+        return '[\n' + v.map(function (x) { return pad1 + js(x, ind + 1); }).join(',\n') + '\n' + pad + ']';
+      }
+      if (v && typeof v === 'object') {
+        var ks = Object.keys(v);
+        return '{\n' + ks.map(function (k) {
+          var c = ind === 0 && COMMENTS[k] ? (k === ks[0] ? '' : '\n') + pad1 + '// ' + COMMENTS[k] + '\n' : (ind === 0 && k !== ks[0] ? '\n' : '');
+          return c + pad1 + key(k) + ': ' + js(v[k], ind + 1);
+        }).join(',\n') + '\n' + pad + '}';
+      }
+      return typeof v === 'string' ? q(v) : String(v);
+    }
+    function output() { return HEADER + '\nwindow.SITE = ' + js(data, 0) + ';\n'; }
+
+    function validate() {
+      var ids = {}, problems = [];
+      data.experiences.forEach(function (e) {
+        e.id = slug(e.id || e.organization);
+        if (ids[e.id]) problems.push('Two experiences share the URL id "' + e.id + '".');
+        ids[e.id] = 1;
+      });
+      return problems;
+    }
+
+    $('download').onclick = function () {
+      var p = validate(); if (p.length) return alert(p.join('\n'));
+      var a = el('a', { href: URL.createObjectURL(new Blob([output()], { type: 'text/javascript' })), download: 'content.js' });
+      document.body.appendChild(a); a.click(); a.remove();
+      setStatus('Downloaded — replace content.js in the site folder with it');
+    };
+    $('save').onclick = async function () {
+      var p = validate(); if (p.length) return alert(p.join('\n'));
+      if (!window.showSaveFilePicker) return $('download').onclick();
+      try {
+        if (!fileHandle) {
+          fileHandle = await window.showSaveFilePicker({ suggestedName: 'content.js', types: [{ description: 'JavaScript', accept: { 'text/javascript': ['.js'] } }] });
+        }
+        var w = await fileHandle.createWritable();
+        await w.write(output()); await w.close();
+        original = JSON.parse(JSON.stringify(data)); dirty = false; setStatus('Saved to ' + fileHandle.name + ' — commit and push to publish');
+      } catch (e) {
+        if (e.name !== 'AbortError') alert('Could not save: ' + e.message);
+      }
+    };
+    $('undo').onclick = function () {
+      if (!dirty || confirm('Discard unsaved changes?')) {
+        data = JSON.parse(JSON.stringify(original)); dirty = false; setStatus(); drawFields(); preview(TABS[tab].page);
+      }
+    };
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); $('save').onclick(); } });
+
+    drawTabs(); drawFields();
+  })();
+  </script>
+</body>
+</html>

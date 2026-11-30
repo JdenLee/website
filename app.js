@@ -260,4 +260,17 @@
   setTheme('dark');
   setNavOpen(true);
   route(true);
+
+  // Used by editor.html's live preview: re-render everything from window.SITE.
+  window.App = {
+    rerender: function () {
+      SITE = window.SITE;
+      document.getElementById('site-name').textContent = SITE.name;
+      renderHome();
+      renderProjects();
+      renderContact();
+      state = { page: null, experience: null };
+      route(true);
+    }
+  };
 })();

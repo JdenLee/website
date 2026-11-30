@@ -19,6 +19,19 @@ The site is deployed on Vercel from the `main` branch of this repository. Vercel
 
 ## Updating content
 
+### Visual editor (easiest)
+
+1. In this folder, run `python3 -m http.server 8000`.
+2. Open <http://localhost:8000/editor.html>.
+3. Edit on the left. The real site previews on the right and updates as you type (Desktop/Phone and theme toggles are above the preview).
+4. Click **Save to content.js** (or press ⌘S). In Chrome or Edge it writes the file directly; the first save asks you to pick `content.js` in this folder. Other browsers download the file instead; replace `content.js` with it.
+5. Commit and push to publish.
+
+Tabs: **Home** (name, profile, links), **Experiences** (add, reorder, delete; opening one shows its page), **Projects**, **Contact**, **Captions** (the bottom-left place names). The editor isn't deployed.
+
+### By hand
+
+
 Everything you'd normally edit is in **`content.js`**:
 
 | What | Where in `content.js` |

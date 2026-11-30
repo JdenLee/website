@@ -20,6 +20,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
 | `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
 | `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
+| `editor.html` | Local visual editor for `content.js`: forms + live preview of the real site (via `window.App.rerender()` in `app.js`); saves with the File System Access API or downloads. Not deployed. |
 | `art.js` | **Background** (`window.Art.show(page)`): mounts the wireframe renderer, loads scene graphs, fit, fallback. |
 | `wireframe-renderer.js` | The v3 canvas renderer (morph transitions + ambient loop), from `wireframes-v3/`. |
 | `assets/scenes/` | The four scene graphs (`.json`) and static SVG fallbacks. |
