@@ -43,12 +43,16 @@
   var layer = document.getElementById('art');
   if (!layer) { window.Art = { show: function () {} }; return; }
 
+  // One wrapper carries the theme's opacity + filter for canvas and fallback alike.
+  var ink = document.createElement('div');
+  ink.className = 'art-ink';
+  layer.appendChild(ink);
   var canvas = document.createElement('canvas');
-  layer.appendChild(canvas);
+  ink.appendChild(canvas);
   var fallback = document.createElement('img');
   fallback.alt = '';
   fallback.className = 'art-fallback';
-  layer.appendChild(fallback);
+  ink.appendChild(fallback);
 
   // Cover the viewport; keep the subject (focus x / y) in frame.
   function fit(width, height, key) {

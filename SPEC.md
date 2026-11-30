@@ -95,6 +95,8 @@ Each section shows a traced wireframe scene from `wireframes-v3/` (served from `
 - **The artwork as supplied:** keep its colours, proportions and composition. It fills the viewport, and each scene's subject stays visible on narrow screens.
 - **Transition:** navigating reshapes the outgoing lines into the selected scene (matched lines travel; extras shrink or grow). It goes directly between any two sections. The current scene stays visible until the next one has loaded, and an interrupted morph continues from the frame on screen. Direct links and back/forward show the right scene, and opening an experience keeps the scene.
 - **Ambient:** a subtle in-scene loop.
+- **Treatment:** the wireframes sit at opacity .28 in light (no filter) and .76 with `brightness(1.58)` in dark. A single feathered, borderless backdrop in the page colour (opacity .86 light / .84 dark) sits above the artwork and behind the whole text column, following it as it wraps and scrolls.
+- **Clean geometry:** tracing artifacts (rungs, jogs, unsupported spurs and fragments) are removed, and gaps the source shows as continuous are reconnected. Playback and the fallback SVG come from the same corrected geometry.
 - **Reduced motion:** static wires and immediate switches.
 - **Fallback:** if the animated renderer is unavailable, the static SVG of the scene is shown.
 - **Interaction:** the background never intercepts pointer input or affects scrolling or layout.

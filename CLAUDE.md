@@ -70,4 +70,18 @@ Source pack: `wireframes-v3/` (manifest, `preview.html`, renderer, README, valid
   - Framing: `fx` / `FY` in `art.js`.
   - Overall strength: `--art-opacity`.
   - Morph and ambient timing: constants at the top of `wireframe-renderer.js` (`MORPH_DURATION`, `CYCLE`). Prefer re-exporting from the pack over editing.
-- **Don't edit, recolour or redraw the scene assets.** The artwork is designed for a dark field and reads heavier on the light theme.
+- **Scene assets are generated, not hand-edited.** `tools/clean_wireframes.py` reads the original pack (`wireframes-v3/scenes/*.json`) and the reference PNGs (`docs/references/`), removes confirmed tracing artifacts and reconnects gaps the PNG shows as continuous, then writes **both** `assets/scenes/<key>.json` and `.svg` from the same geometry. Re-run it rather than editing the files (`python3 tools/clean_wireframes.py`; needs numpy and Pillow). It removes:
+  - rungs between parallel traced lines;
+  - the jogs and stubs those rungs leave;
+  - spurs and fragments with no PNG contrast.
+
+  It also closes gaps only where the end points at a wire and the PNG has continuous contrast. Colours and the remaining vertex positions are unchanged. `docs/cleanup-alpine-ridge.png` shows a before/after.
+- **Theme treatment** (tokens in `styles.css`):
+
+  | Theme | Wireframe layer | Feathered backdrop | Page |
+  | --- | --- | --- | --- |
+  | Light | opacity .28, no filter | .86 | `#f1efe8` |
+  | Dark | opacity .76, `brightness(1.58)` | .84 | `#171717` |
+
+  - **Wireframe layer:** opacity and filter are applied once, on `.art-ink` (canvas and fallback share it).
+  - **Backdrop:** `.inner::before`, one per page wrapper, behind the text and above the art. It follows the text as it wraps and scrolls; `inset-inline: -10%` at 570px or less. `.content` clips its horizontal overhang.

@@ -44,7 +44,8 @@ app.js          rendering, routing, nav toggle, theme switch
 art.js                 background: mounts the renderer, loads scenes, fit, fallback
 wireframe-renderer.js  v3 canvas renderer (morph transitions, ambient loop)
 assets/scenes/         scene graphs (.json) + static SVG fallbacks
-wireframes-v3/         current asset pack (reference only, not deployed)
+wireframes-v3/         original asset pack (reference only, not deployed)
+tools/                 clean_wireframes.py: regenerates assets/scenes from the pack
 styles.css      design tokens, layout, typography
 SPEC.md         specification — source of truth for behaviour and design
 CLAUDE.md       context for Claude Code sessions
