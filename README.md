@@ -1,12 +1,12 @@
 # Personal website
 
-Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against wireframe scenes that crossfade as you navigate: Alpine peaks, a canal city, Crater Lake and a Matterhorn village.
+Minimal personal portfolio for Jayden Lee — Home, Experiences, Projects and Contact — set against traced wireframe scenes that morph into one another as you navigate: Alpine peaks, a canal city, Crater Lake and a Matterhorn village.
 
 Plain HTML, CSS and JavaScript. No build step and no dependencies.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
+Serve the folder (opening `index.html` directly works but shows static scenes, since browsers block loading the scene data from `file://`):
 
 ```sh
 python3 -m http.server
@@ -41,9 +41,10 @@ Bracketed values (`[Full Name]`) and the sample experiences/projects are placeho
 index.html      page shell (name, nav, theme switch, empty sections)
 content.js      all site content
 app.js          rendering, routing, nav toggle, theme switch
-art.js          background: per-page scene SVG, crossfade, ambient loop
-assets/scenes/  the four approved scene SVGs
-work/           full wireframe asset pack (reference only, not deployed)
+art.js                 background: mounts the renderer, loads scenes, fit, fallback
+wireframe-renderer.js  v3 canvas renderer (morph transitions, ambient loop)
+assets/scenes/         scene graphs (.json) + static SVG fallbacks
+wireframes-v3/         current asset pack (reference only, not deployed)
 styles.css      design tokens, layout, typography
 SPEC.md         specification — source of truth for behaviour and design
 CLAUDE.md       context for Claude Code sessions

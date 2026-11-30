@@ -1,0 +1,12 @@
+{
+  "scene": "projects-crater-lake",
+  "width": 1672,
+  "height": 941,
+  "maskPixels": 83163,
+  "skeletonPixels": 50570,
+  "paths": 5426,
+  "vertices": 4914,
+  "edges": 6387,
+  "detectedImagePercent": 5.286,
+  "positiveLocalContrastEnergyCapturedPercent": 99.23
+}

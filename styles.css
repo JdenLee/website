@@ -482,43 +482,17 @@ button {
   background: var(--bg);
 }
 
-.art-scene {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.art-scene.is-active { opacity: var(--art-opacity); }
-
-/* The SVG covers the viewport; --fx (per scene, art.js) keeps the subject in frame. */
-.art-scene img {
+.art canvas,
+.art-fallback {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: var(--fx, 50%) 70%;
-  user-select: none;
-  /* ambient: slow drift + gentle opacity variation; paused (not reset) when inactive */
-  animation: art-drift 26s ease-in-out infinite alternate, art-pulse 11s ease-in-out infinite alternate;
-  animation-play-state: paused;
+  opacity: var(--art-opacity);
 }
-.art-scene.is-active img { animation-play-state: running; }
-
-@keyframes art-drift {
-  from { transform: translate3d(-0.3%, 0.2%, 0) scale(1.006); }
-  to { transform: translate3d(0.3%, -0.2%, 0) scale(1.014); }
-}
-@keyframes art-pulse {
-  0% { opacity: 0.8; }
-  50% { opacity: 1; }
-  100% { opacity: 0.88; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .art-scene { transition: none; }
-  .art-scene img { animation: none; transform: none; }
-}
+.art-fallback { display: none; object-fit: cover; }
+.art.is-static canvas { display: none; }
+.art.is-static .art-fallback { display: block; }
 
 /* =========================================================================
    Medium screens: drop the symmetric right reservation

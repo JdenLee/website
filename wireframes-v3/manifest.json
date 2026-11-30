@@ -1,0 +1,41 @@
+{
+  "schema": "wireframe-asset-pack@1",
+  "coordinateSystem": "normalized top-left coordinates; pixel coordinates retained on vertices",
+  "scenes": [
+    {
+      "route": "home",
+      "key": "home-alpine-peaks",
+      "title": "Alpine Peaks",
+      "svg": "scenes/home-alpine-peaks.svg",
+      "graph": "scenes/home-alpine-peaks.json",
+      "validation": "validation/home-alpine-peaks-validation.png"
+    },
+    {
+      "route": "experiences",
+      "key": "experiences-canal-city",
+      "title": "Canal City",
+      "svg": "scenes/experiences-canal-city.svg",
+      "graph": "scenes/experiences-canal-city.json",
+      "validation": "validation/experiences-canal-city-validation.png"
+    },
+    {
+      "route": "projects",
+      "key": "projects-crater-lake",
+      "title": "Crater Lake",
+      "svg": "scenes/projects-crater-lake.svg",
+      "graph": "scenes/projects-crater-lake.json",
+      "validation": "validation/projects-crater-lake-validation.png"
+    },
+    {
+      "route": "contact",
+      "key": "contact-matterhorn-village",
+      "title": "Matterhorn Village",
+      "svg": "scenes/contact-matterhorn-village.svg",
+      "graph": "scenes/contact-matterhorn-village.json",
+      "validation": "validation/contact-matterhorn-village-validation.png"
+    }
+  ],
+  "preview": "preview.html",
+  "report": "README.md",
+  "renderer": "wireframe-renderer.js"
+}

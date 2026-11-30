@@ -36,9 +36,9 @@ Artwork opacity is a token (`--art-opacity`): ~0.55–0.6 on wide screens, 0.3 b
 
 ## Background — wireframe scenes
 
-Each section shows an approved wireframe SVG, used as-is. How it's wired up and how to tune it is documented in `CLAUDE.md` → *Background*, the single source, so it isn't duplicated here. The full source pack lives in `work/wireframe-assets/`.
+Each section shows a traced wireframe scene from `wireframes-v3/`, morphing between sections. How it's wired up and how to tune it is documented in `CLAUDE.md` → *Background*, the single source, so it isn't duplicated here. The source pack lives in `wireframes-v3/`.
 
-History: earlier versions used graph doodles, data-viz landscapes, a photo-traced study and a procedural Three.js wireframe world. They were replaced by the approved SVG scenes.
+History: earlier versions used graph doodles, data-viz landscapes, a photo-traced study and a procedural Three.js wireframe world. They were replaced by the approved traced scenes: first crossfaded SVGs, now the v3 morphing renderer.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ History: earlier versions used graph doodles, data-viz landscapes, a photo-trace
 - **Reserved nav column, mirrored on the right.** Content is centred and never moves when the nav toggles.
 - **Experience detail replaces the list in place** (`#experiences/<id>`) rather than opening a modal: it feels like turning a page in the same archive, is linkable, and keeps the back button meaningful.
 - **Projects kept as a full list** (not click-through) in this version. They share the index/hairline styling with Experiences; a structural redesign is a future option.
-- **Approved SVGs as plain images, crossfaded.** The scenes have unrelated topologies, so a crossfade avoids inventing geometry correspondence. `<img>` keeps the 4–6k-path SVGs off the main DOM, and decoding before the fade prevents blank frames.
+- **The pack's own renderer.** v3 ships a canvas renderer that morphs one traced scene into another by temporarily pairing nearby segments. The site uses it as supplied, adding only a cover-fit hook, so the artwork and motion match the pack's preview. Static SVGs remain as a fallback.
 - **No theme persistence.** Still an open decision in `SPEC.md`.
 
 ## Future directions (not implemented)

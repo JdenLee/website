@@ -90,17 +90,13 @@ The overall site occupies the viewport and does not scroll as a page. The name, 
 
 ## 9. Background — wireframe scenes
 
-Each section shows an approved wireframe SVG (`assets/scenes/`, source pack in `work/wireframe-assets/`):
+Each section shows a traced wireframe scene from `wireframes-v3/` (served from `assets/scenes/`): Home `home-alpine-peaks`, Experiences `experiences-canal-city`, Projects `projects-crater-lake`, Contact `contact-matterhorn-village`.
 
-- Home: `home-alpine-peaks.svg`
-- Experiences: `experiences-canal-city.svg`
-- Projects: `projects-crater-lake.svg`
-- Contact: `contact-matterhorn-village.svg`
-
-- **Use the artwork as-is:** keep its colours, proportions, composition and negative space. Fit it responsively over the page background, and keep each scene's main subject visible on narrow screens.
-- **Ambient:** a slow, subtle loop with slight drift and gentle opacity variation.
-- **Navigation:** crossfade directly from the current scene to the selected one. The outgoing scene stays visible until the incoming SVG is ready, so there's no blank flash. Rapid switching ends on the latest choice; direct links and back/forward show the right scene. Opening an experience doesn't change the scene.
-- **Reduced motion:** static artwork and immediate switches.
+- **The artwork as supplied:** keep its colours, proportions and composition. It fills the viewport, and each scene's subject stays visible on narrow screens.
+- **Transition:** navigating reshapes the outgoing lines into the selected scene (matched lines travel; extras shrink or grow). It goes directly between any two sections. The current scene stays visible until the next one has loaded, and an interrupted morph continues from the frame on screen. Direct links and back/forward show the right scene, and opening an experience keeps the scene.
+- **Ambient:** a subtle in-scene loop.
+- **Reduced motion:** static wires and immediate switches.
+- **Fallback:** if the animated renderer is unavailable, the static SVG of the scene is shown.
 - **Interaction:** the background never intercepts pointer input or affects scrolling or layout.
 
 ## 10. Home page
@@ -243,7 +239,7 @@ Future possibilities are listed in `docs/design.md` → *Future directions*. The
 5. The Experiences list shows an index, organisation, role, dates, location and a clickable indicator, separated by hairlines.
 6. Opening an experience shows its detail view; visitors can return to the list; each experience is linkable.
 7. Lists and detail views scroll inside the content area while the global layout stays fixed.
-8. Each section shows its approved wireframe SVG, fitted responsively with the subject in frame, with a subtle ambient loop, a direct crossfade on navigation without blank frames, and static artwork with instant switches under reduced motion.
+8. Each section shows its wireframe scene, fitted with the subject in frame. Navigation morphs the lines into the selected scene without blank frames, a subtle ambient loop runs, reduced motion gets static wires and instant switches, and a static SVG fallback works without the renderer.
 9. Both themes are intentionally designed, functional and readable.
 10. Home, Projects and Contact keep their content and behaviour, restyled to the new typography.
 11. The documentation matches the implementation.

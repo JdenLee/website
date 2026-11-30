@@ -6,12 +6,12 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 
 ## Stack & commands
 
-- Plain static HTML/CSS/JS. **No framework, no build step, no dependencies, no package.json.** Keep it that way unless a change clearly needs more.
+- Plain static HTML/CSS/JS. **No framework, no build step, no dependencies, no package.json.** Serve over HTTP for the full background (see *Background*). Keep it that way unless a change clearly needs more.
 - Fonts: IBM Plex Sans + IBM Plex Mono from Google Fonts (`index.html`).
 - Run locally: open `index.html` directly in a browser, or serve the folder with any static server (e.g. `python3 -m http.server`).
 - Deploy: push to `main`; Vercel serves the repo root as-is (no config file).
 - There are no tests or linters. `node --check *.js` catches syntax errors. Verify by rendering at ~1440 and ~390px widths: all four sections (direct links and rapid switching), back/forward, reduced motion, foreground readability.
-- `.vercelignore` keeps `work/`, `docs/` and Markdown files out of the deployment.
+- `.vercelignore` keeps `work/`, `wireframes-v3/`, `docs/` and Markdown files out of the deployment.
 
 ## Files
 
@@ -20,13 +20,14 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 | `index.html` | Static shell: name toggle, theme switch, nav, empty page sections, art layer. Rarely needs editing. |
 | `content.js` | **All content** (`window.SITE`): name, profile, experiences, projects, contact. Edit content here only. |
 | `app.js` | Renders `content.js` into the sections, hash routing, nav toggle, theme switch, focus/scroll handling. |
-| `art.js` | **Background** (`window.Art.show(page)`): shows the page's scene SVG, crossfades on navigation, ambient loop via CSS. |
-| `assets/scenes/` | The four approved scene SVGs — the only artwork shipped with the site. |
+| `art.js` | **Background** (`window.Art.show(page)`): mounts the wireframe renderer, loads scene graphs, fit, fallback. |
+| `wireframe-renderer.js` | The v3 canvas renderer (morph transitions + ambient loop), from `wireframes-v3/`. |
+| `assets/scenes/` | The four scene graphs (`.json`) and static SVG fallbacks. |
 | `styles.css` | Design tokens (colours per theme, fonts, layout sizes), layout and all styling. |
 | `SPEC.md` | Product/design specification. |
 | `docs/design.md` | Visual identity, background architecture, tuning guide, decisions. |
 | `docs/references/` | The original wireframe reference images. |
-| `work/wireframe-assets/` | The full asset pack (manifest, preview, graphs, validation, extraction report). Reference only; not deployed. |
+| `wireframes-v3/` | The current asset pack (reference only; not deployed). `work/` holds an older pack. |
 | `README.md` | Overview, running locally, how to update content. |
 
 ## Architecture & behaviour to preserve
@@ -50,29 +51,23 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 
 ## Background
 
-Approved artwork, used **as-is** (don't edit, recolour or redraw the SVGs):
+Source pack: `wireframes-v3/` (manifest, `preview.html`, renderer, README, validation). It isn't deployed (`.vercelignore`).
 
-| Page | File (`assets/scenes/`) |
+| Page | Scene key (`assets/scenes/<key>.json` + `.svg`) |
 | --- | --- |
-| Home | `home-alpine-peaks.svg` |
-| Experiences | `experiences-canal-city.svg` |
-| Projects | `projects-crater-lake.svg` |
-| Contact | `contact-matterhorn-village.svg` |
+| Home | `home-alpine-peaks` |
+| Experiences | `experiences-canal-city` |
+| Projects | `projects-crater-lake` |
+| Contact | `contact-matterhorn-village` |
 
-Source: `work/wireframe-assets/` (see its `manifest.json`, `preview.html` and `extraction-report.md`). The SVGs are transparent vector traces with ~3.6–5.9k paths each, viewBox 1672×941.
-
-**`art.js`:**
-- **Scene layers:** each scene is an `<img>` in its own layer inside `.art`, which has the page background colour.
-- **Fit:** `object-fit: cover` covers the viewport. Each scene has a per-scene focus x (`fx` in `SCENES`) so its subject stays in frame on narrow screens.
-- **Crossfade:** navigation crossfades directly to the selected scene (0.9s opacity transition). The incoming SVG is loaded and `decode()`d first; the outgoing scene stays visible until then, so there's no blank flash. During rapid switching only the latest choice is activated.
-- **Preloading:** the first scene is preloaded (`<link rel="preload">`). The others load after it.
-- **Ambient (CSS, `styles.css`):** a slow drift (`art-drift`, 26s) and a gentle opacity pulse (`art-pulse`, 11s), paused on inactive scenes.
-- **Reduced motion:** static artwork and instant switches.
-
-**Tuning:**
-- Subject framing: `fx` in `art.js`.
-- Fade duration: `.art-scene` transition.
-- Ambient feel: the `art-drift` / `art-pulse` keyframes.
-- Overall strength: `--art-opacity` (lower on narrow screens).
-
-**Light theme:** the artwork is designed for a dark field. On the light background its mid-tone wires read heavier.
+- **`wireframe-renderer.js`:** the v3 renderer. It draws a scene's vertex/edge graph on one persistent canvas, morphs between scenes and runs the ambient loop. The only site change is an optional `mount(canvas, { fit })` hook; everything else is as supplied.
+- **`art.js`:** mounts the renderer with a *cover* fit and a per-scene focus x (`fx` in `SCENES`, focus y `FY`), so each subject stays in frame on narrow screens. It turns ambient on (`setAmbient(true)`) and fetches each graph on demand. The current scene stays visible while a graph loads, and a response is applied only if its section is still selected. The other graphs are prefetched after the first scene.
+- **Transition (renderer):** nearby segments are paired by position, orientation and length. Matched lines travel to their destination, and extras shrink to or grow from a point, sweeping left to right over ~1.1s. An interrupted morph continues from the frame on screen.
+- **Ambient (renderer):** a subtle vertex drift plus occasional light trails along longer strokes.
+- **Reduced motion:** immediate switches and static wires.
+- **Fallback:** if the canvas or a graph fails to load, the matching static SVG is shown (`.art.is-static`). This happens when `index.html` is opened via `file://`, because browsers block `fetch` there. Serve the folder over HTTP to see the morphs locally.
+- **Tuning:**
+  - Framing: `fx` / `FY` in `art.js`.
+  - Overall strength: `--art-opacity`.
+  - Morph and ambient timing: constants at the top of `wireframe-renderer.js` (`MORPH_DURATION`, `CYCLE`). Prefer re-exporting from the pack over editing.
+- **Don't edit, recolour or redraw the scene assets.** The artwork is designed for a dark field and reads heavier on the light theme.
