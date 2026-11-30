@@ -70,7 +70,13 @@
       '</div>';
   }
 
-  function renderExperienceList() {
+  // Experiences: a list pane and a detail pane in one section. On wide
+  // screens opening an experience slides the list left and shows the detail
+  // beside it (split view); on narrow screens the detail replaces the list.
+  var splitQuery = window.matchMedia('(min-width: 900px)');
+  function isSplit() { return splitQuery.matches; }
+
+  function renderExperiences() {
     var rows = SITE.experiences.map(function (e, i) {
       return '<li><a class="row" href="#experiences/' + esc(e.id) + '" data-id="' + esc(e.id) + '">' +
         '<span class="row-index">' + pad(i + 1) + '</span>' +
@@ -86,33 +92,52 @@
       '</a></li>';
     }).join('');
 
-    sections.experiences.innerHTML = '<div class="inner">' +
-      pageHeader('Experiences', SITE.experiences.length) +
-      '<ol class="archive">' + rows + '</ol></div>';
+    sections.experiences.innerHTML = '<div class="inner exp">' +
+      '<div class="exp-list">' +
+        pageHeader('Experiences', SITE.experiences.length) +
+        '<ol class="archive">' + rows + '</ol>' +
+      '</div>' +
+      '<div class="exp-detail" aria-live="polite"></div>' +
+    '</div>';
   }
 
-  function renderExperienceDetail(e) {
+  function showExperience(e) {
+    var wrap = sections.experiences.querySelector('.exp');
+    var pane = wrap.querySelector('.exp-detail');
+    wrap.classList.toggle('is-open', !!e);
+    sections.experiences.querySelectorAll('.row').forEach(function (r) {
+      var on = !!e && r.dataset.id === e.id;
+      r.classList.toggle('is-active', on);
+      if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
+      // clicking the open experience again closes it
+      r.setAttribute('href', on ? '#experiences' : '#experiences/' + r.dataset.id);
+    });
+    if (!e) return;
+
     var i = SITE.experiences.indexOf(e);
     var meta = [esc(e.dates)];
     if (e.location) meta.push(esc(e.location));
-
-    sections.experiences.innerHTML = '<div class="inner">' +
-      '<article class="detail">' +
+    pane.innerHTML = '<article class="detail">' +
         '<div class="detail-bar">' +
-          '<a class="back" href="#experiences"><span aria-hidden="true">←</span> All experiences</a>' +
+          '<a class="back" href="#experiences"><span aria-hidden="true">←</span> ' +
+            '<span class="back-wide">Close</span><span class="back-narrow">All experiences</span></a>' +
           '<span class="detail-position">' + pad(i + 1) + ' / ' + pad(SITE.experiences.length) + '</span>' +
         '</div>' +
         '<h1 class="detail-title" tabindex="-1">' + esc(e.organization) + '</h1>' +
         '<p class="detail-role">' + esc(e.role) + '</p>' +
         '<p class="detail-meta">' + joinDot(meta) + '</p>' +
-        '<div class="detail-body"><p>' + esc(e.description) + '</p></div>' +
+        (e.description ? '<div class="detail-body"><p>' + esc(e.description) + '</p></div>' : '') +
         (e.contributions && e.contributions.length
           ? block('contributions', list(e.contributions, 'points')) : '') +
         (e.skills && e.skills.length
           ? block('skills & subjects', '<p>' + joinDot(e.skills.map(esc)) + '</p>') : '') +
         (e.links && e.links.length
           ? block('links', '<p>' + joinDot(e.links.map(link)) + '</p>') : '') +
-      '</article></div>';
+      '</article>';
+    pane.scrollTop = 0;
+    pane.classList.remove('is-swapping');
+    void pane.offsetWidth;
+    pane.classList.add('is-swapping');           // gentle fade when switching experiences
   }
 
   function renderProjects() {
@@ -197,7 +222,7 @@
     var expChanged = next.experience !== prev.experience;
     if (!pageChanged && !expChanged) return;
 
-    if (prev.page === 'experiences' && !prev.experience) listScroll = content.scrollTop;
+    if (prev.page === 'experiences' && !prev.experience && !isSplit()) listScroll = content.scrollTop;
 
     Object.keys(sections).forEach(function (id) {
       sections[id].hidden = id !== next.page;
@@ -207,14 +232,19 @@
       else a.removeAttribute('aria-current');
     });
 
-    if (next.page === 'experiences' && (pageChanged || expChanged)) {
-      if (next.experience) renderExperienceDetail(next.experience);
-      else renderExperienceList();
+    if (next.page === 'experiences') {
+      if (pageChanged || !sections.experiences.querySelector('.exp')) renderExperiences();
+      showExperience(next.experience);
     }
 
     var returningToList = !pageChanged && next.page === 'experiences' && !next.experience;
-    content.scrollTop = returningToList ? listScroll : 0;
-    enter(sections[next.page]);
+    var withinExperiences = !pageChanged && next.page === 'experiences';
+    if (withinExperiences && isSplit()) {
+      // split view: the list stays put while experiences open and close
+    } else {
+      content.scrollTop = returningToList ? listScroll : 0;
+    }
+    if (!withinExperiences || !isSplit()) enter(sections[next.page]);
 
     var title = next.experience ? next.experience.organization
       : next.page.charAt(0).toUpperCase() + next.page.slice(1);
@@ -228,7 +258,7 @@
 
     if (!initial) {
       if (next.experience) {
-        sections.experiences.querySelector('.detail-title').focus({ preventScroll: true });
+        sections.experiences.querySelector('.exp-detail .detail-title').focus({ preventScroll: true });
       } else if (returningToList && prev.experience) {
         var row = sections.experiences.querySelector('.row[data-id="' + prev.experience.id + '"]');
         if (row) row.focus({ preventScroll: true });
@@ -251,6 +281,8 @@
   });
 
   window.addEventListener('hashchange', function () { route(false); });
+  var onSplitChange = function () { content.scrollTop = 0; };
+  if (splitQuery.addEventListener) splitQuery.addEventListener('change', onSplitChange);
 
   // ---------- Init ----------
   document.getElementById('site-name').textContent = SITE.name;

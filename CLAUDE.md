@@ -37,7 +37,7 @@ Personal portfolio website for Jayden Lee. A calm, minimal personal space — pa
 - **Name = nav toggle** (`#name-toggle`, `aria-expanded`). Collapsed nav uses `visibility: hidden` so hidden links are not focusable. Nav state persists across page changes.
 - **Reserved nav column**: `--nav-width` is always reserved (and mirrored on the right above 1100px) so content is centred in the viewport and never moves when the nav toggles. Below 720px the nav becomes a horizontal row in the header band.
 - **Routes**: `#home`, `#experiences`, `#experiences/<id>`, `#projects`, `#contact`. Unknown hashes fall back to Home / the experience list. Placeholder links use `href="#"` and are intercepted so they don't change route.
-- **Experiences**: list of clickable rows → detail view in the same section. Back link and `Escape` return to the list, restoring scroll position and focus.
+- **Experiences**: list of clickable rows plus a detail pane in the same section (`.exp`, `.exp-list`, `.exp-detail`). At 1200px and wider, opening one (`#experiences/<id>`) slides the list left and shows the detail beside it (split view). Switching experiences keeps the list in place, clicking the open row again, Close, or `Escape` closes it, and the detail pane is sticky with its own scroll. Below 1200px the detail replaces the list, and the back link restores scroll position and focus.
 - **Themes**: `data-theme="dark|light"` on `<html>`; dark is the default (`#161616` background); no persistence (intentionally left open). All colours are CSS custom properties in `styles.css` — never hard-code colours elsewhere.
 - **Background**: one wireframe scene SVG per page. See *Background* below. `#place` shows the place caption (`SITE.places`).
 

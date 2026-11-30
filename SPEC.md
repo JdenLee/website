@@ -139,15 +139,10 @@ Entries are separated by thin, understated rules with generous spacing. There ar
 
 ### 11.2 Detail view
 
-Selecting an entry reveals a dedicated detail view showing:
+Selecting an entry shows its details: organisation, role, dates and location, description, contributions, skills or subjects, and links (when present). Each experience has its own linkable URL.
 
-- the organisation, role, dates and location;
-- the full description;
-- responsibilities and contributions;
-- relevant skills or subject areas, where applicable;
-- associated links, where applicable.
-
-It keeps the same visual identity and global structure, as a natural continuation of the list. There is a clear way back to the list. Returning restores the visitor's place in the list. Each experience has its own linkable URL.
+- **Wide screens (1200px and up): split view.** The list slides to the left and narrows, and the detail appears beside it. The list stays visible and keeps its scroll position. Choosing another entry swaps the detail in place, and the selected row is marked. Close, clicking the selected row again, or Escape slides the list back to the centre.
+- **Narrower screens:** the detail replaces the list. A back link returns to the list, restoring the visitor's place.
 
 ### 11.3 Constraints
 

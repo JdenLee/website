@@ -382,6 +382,77 @@ button {
 .row:focus-visible .row-index { color: var(--text); }
 
 /* =========================================================================
+   Experiences — split view (list + detail side by side on wide screens)
+   ========================================================================= */
+.exp-detail { min-width: 0; }
+.back .back-wide { display: none; }
+
+/* Narrow: the detail replaces the list. */
+.exp:not(.is-open) .exp-detail { display: none; }
+.exp.is-open .exp-list { display: none; }
+
+@media (min-width: 1200px) {
+  .exp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    column-gap: 0;
+    max-width: var(--content-width);
+    transition: max-width 0.55s var(--ease), grid-template-columns 0.55s var(--ease), column-gap 0.55s var(--ease);
+  }
+  .exp.is-open {
+    max-width: 64rem;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 2.75rem;
+  }
+  .exp.is-open .exp-list { display: block; }
+  .exp:not(.is-open) .exp-detail { display: block; }
+
+  /* The detail pane: fades/slides in, stays in view while the list scrolls. */
+  .exp-detail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - 2.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    padding: 0.25rem 0.25rem 3rem 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(18px);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease), visibility 0s linear 0.45s;
+  }
+  .exp.is-open .exp-detail {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.4s var(--ease) 0.15s, transform 0.5s var(--ease) 0.1s, visibility 0s;
+  }
+  .exp-detail.is-swapping { animation: exp-swap 0.35s var(--ease); }
+  @keyframes exp-swap { from { opacity: 0.25; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .back .back-wide { display: inline; }
+  .back .back-narrow { display: none; }
+
+  /* Compact rows while split: meta drops under the role. */
+  .exp.is-open .row { grid-template-columns: 2rem 1fr 1rem; column-gap: 0.75rem; padding: 0.95rem 0; }
+  .exp.is-open .row-meta {
+    grid-column: 2; grid-row: 2;
+    flex-direction: row; flex-wrap: wrap; gap: 0 0.75rem;
+    align-items: baseline; margin-top: 0.3rem; white-space: normal;
+  }
+  .exp.is-open .row-arrow { grid-column: 3; grid-row: 1; }
+  .exp.is-open .row:not(.is-active) .row-title { color: var(--text-2); }
+  .exp.is-open .row:not(.is-active):hover .row-title { color: var(--text); }
+  .row.is-active .row-index,
+  .row.is-active .row-arrow { color: var(--text); }
+  .row.is-active .row-arrow { transform: translateX(4px); }
+  .exp .row { position: relative; }
+  .row.is-active::before { content: ""; position: absolute; left: -0.9rem; top: 1rem; bottom: 1rem; width: 1px; background: var(--text); }
+}
+
+/* =========================================================================
    Experiences — detail view
    ========================================================================= */
 .detail-bar {
